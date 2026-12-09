@@ -19,7 +19,7 @@ const EMAIL = "kignelemma@gmail.com"
 
 export const site = {
   name: "Manou Dev",
-  role: "Développeuse Web Frontend & Web Designer",
+  role: "Développeuse Web Frontend, Web Designer & UX/UI Designer",
   statement: "Je dessine l'interface, puis je la code — pour que l'idée arrive intacte à l'écran.",
   /** Mots qui défilent dans « Je transforme une idée en … ». */
   rotating: ["interface", "expérience", "identité visuelle", "interaction"],
@@ -32,7 +32,7 @@ export const site = {
   about: {
     title: "Une designer qui code, ou l'inverse.",
     paragraphs: [
-      "Je suis développeuse web frontend et web designer. Je conçois les interfaces et je les construis moi-même, du premier croquis au dernier détail d'interaction.",
+      "Je suis développeuse web frontend, web designer et UX/UI designer. Je conçois les interfaces et je les construis moi-même, du premier croquis au dernier détail d'interaction.",
       "Ce qui m'intéresse : les écrans qui se comprennent sans mode d'emploi, une typographie qui a une raison d'être, un mouvement qui explique plutôt qu'il ne décore.",
     ],
   },

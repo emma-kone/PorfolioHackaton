@@ -20,7 +20,13 @@ function Enter({ ready, delay = 0, className, children }: { ready: boolean; dela
   )
 }
 
+/** Une teinte discrète par profil (mélangée à la couleur du texte pour rester lisible en clair comme en sombre). */
+const PROFILE_HUES = ["#4DA8FF", "#FF7AA8", "var(--accent)"]
+const tint = (i: number) => ({ color: `color-mix(in oklab, ${PROFILE_HUES[i % PROFILE_HUES.length]} 62%, var(--foreground))` })
+
 export function Hero({ ready }: { ready: boolean }) {
+  /** « A, B & C » → ["A", "B", "C"] : une ligne par intitulé. */
+  const roleParts = site.role.split(/,\s|\s&\s/)
   return (
     <section id="accueil" className="relative flex min-h-svh flex-col pb-8 pt-24 md:pt-28">
       <div className="wrap flex flex-1 flex-col">
@@ -37,8 +43,13 @@ export function Hero({ ready }: { ready: boolean }) {
           </h1>
           <Enter ready={ready} delay={0.35} className="mt-6 md:mt-8">
             <p className="display text-[1.65rem] !leading-[1.1] sm:text-4xl md:text-5xl lg:text-6xl">
-              {site.role.split(" & ")[0]}
-              <span className="block">& {site.role.split(" & ")[1]}</span>
+              <span style={tint(0)}>{roleParts[0]}</span>
+              {roleParts.slice(1).map((part, i, rest) => (
+                <span key={part} className="block" style={tint(i + 1)}>
+                  {i === rest.length - 1 ? "& " : ""}
+                  {part}
+                </span>
+              ))}
             </p>
           </Enter>
           </div>

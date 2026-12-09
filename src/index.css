@@ -105,7 +105,7 @@
   }
   .wrap {
     width: 100%;
-    max-width: 1320px;
+    max-width: 1560px;
     margin-inline: auto;
     padding-inline: clamp(1.25rem, 4vw, 3rem);
   }

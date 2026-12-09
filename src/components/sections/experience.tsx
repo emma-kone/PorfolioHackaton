@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
+  motion,
   useMotionValueEvent,
   useReducedMotion,
   useScroll,
   useSpring,
+  useTransform,
 } from "framer-motion";
 import { GraduationCap } from "lucide-react";
 import { Reveal } from "@/components/ui/reveal";
@@ -12,7 +14,9 @@ import { useMediaQuery } from "@/hooks/use-media-query";
 import { cn } from "@/lib/utils";
 import { roadDesktop, roadMobile, slotAt } from "@/lib/road-paths";
 import { avatarSrc, experiences as items } from "@/data/experience";
-import { certifications, diplomas } from "@/data/education";
+import { certifications, diplomas, ongoingCourses } from "@/data/education";
+import { CertificateJournal } from "@/components/ui/certificate-journal";
+import { CertificateViewer } from "@/components/ui/certificate-viewer";
 
 /**
  * Parcours d'expérience épinglé.
@@ -57,9 +61,25 @@ function Avatar({ size }: { size: number }) {
           <circle cx={0} cy={-31} r={9} fill="#2a1d3a" />
           <circle cy={-3} r={29} fill="#2a1d3a" />
           <ellipse cy={4} rx={24} ry={23} fill="#F8C9A8" />
+          {/* Frange : suit le front, la racine des cheveux reste au-dessus des sourcils. */}
           <path
-            d="M-25 -2 Q-12 -19 0 -12 Q12 -19 25 -2 Q11 -9 0 -6 Q-11 -9 -25 -2Z"
+            d="M-24 -8 Q-24 -23 0 -23 Q24 -23 24 -8 Q12 -17 0 -17 Q-12 -17 -24 -8Z"
             fill="#2a1d3a"
+          />
+          {/* Sourcils fins, légèrement arqués. */}
+          <path
+            d="M-16 -6 Q-10.5 -10 -5 -7.5"
+            fill="none"
+            stroke="#2a1d3a"
+            strokeWidth={2.4}
+            strokeLinecap="round"
+          />
+          <path
+            d="M16 -6 Q10.5 -10 5 -7.5"
+            fill="none"
+            stroke="#2a1d3a"
+            strokeWidth={2.4}
+            strokeLinecap="round"
           />
           <circle
             cx={-10}
@@ -80,7 +100,8 @@ function Avatar({ size }: { size: number }) {
           <circle cx={-10} cy={5} r={2} fill="#2a1d3a" />
           <circle cx={10} cy={5} r={2} fill="#2a1d3a" />
           <path
-            d="M-5 17 H5"
+            d="M-5 16.5 Q0 20 5 16.5"
+            fill="none"
             stroke="#2a1d3a"
             strokeWidth={2}
             strokeLinecap="round"
@@ -91,10 +112,56 @@ function Avatar({ size }: { size: number }) {
   );
 }
 
+/** Carnet : les certificats obtenus, puis les formations en cours (mention « En cours »). */
+const journalItems = [
+  ...certifications.map((c) => ({ ...c })),
+  ...ongoingCourses.map((c) => ({
+    id: c.id,
+    title: c.title,
+    period: "En cours",
+    issuer: c.provider,
+    image: c.image,
+    href: c.href,
+    hrefLabel: "Ouvrir la formation",
+    ongoing: true,
+  })),
+];
+
 export function Experience() {
   const reduced = useReducedMotion();
   const mobile = useMediaQuery("(max-width: 767px)");
   const cfg = mobile ? roadMobile : roadDesktop;
+
+  const [certIndex, setCertIndex] = useState(0);
+  const [certOpen, setCertOpen] = useState(false);
+  const closeCert = useCallback(() => setCertOpen(false), []);
+
+  // Formation : tant qu'on traverse la section, le défilement de la page fait avancer les cartes à
+  // l'horizontale (section épinglée) ; une fois la dernière carte atteinte, la page repart normalement.
+  const formOuter = useRef<HTMLDivElement>(null);
+  const formTrack = useRef<HTMLOListElement>(null);
+  const [formDist, setFormDist] = useState(0);
+  const [formInner, setFormInner] = useState(0);
+  const formInnerRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const track = formTrack.current;
+    const inner = formInnerRef.current;
+    if (!track || !inner) return;
+    const measure = () => {
+      setFormDist(Math.max(0, track.scrollWidth - inner.clientWidth));
+      setFormInner(inner.offsetHeight);
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(track);
+    ro.observe(inner);
+    return () => ro.disconnect();
+  }, []);
+  const { scrollYProgress: formProgress } = useScroll({
+    target: formOuter,
+    offset: ["start start", "end end"],
+  });
+  const formX = useTransform(formProgress, [0, 1], [0, -formDist]);
 
   const outer = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
@@ -196,25 +263,27 @@ export function Experience() {
         <h2 className="display mt-4 text-[clamp(2rem,4.5vw,3.75rem)]">
           Mon <span className="text-accent">parcours.</span>
         </h2>
-        <div className="mt-10 grid gap-10 lg:grid-cols-12">
-          <div className="lg:col-span-7">
+
+        <div
+          ref={formOuter}
+          className="mt-10"
+          style={formDist > 0 ? { height: formInner + formDist } : undefined}
+        >
+          <div ref={formInnerRef} className="sticky top-24 overflow-hidden pb-2">
             <p className="label">Formation</p>
-            <ol className="mt-4 grid list-none gap-4">
+            <motion.ol
+              ref={formTrack}
+              aria-label="Formations"
+              style={{ x: formX }}
+              className="mt-4 flex w-max list-none gap-4"
+            >
               {diplomas.map((d, i) => (
-                <li key={d.id}>
-                  <Reveal
-                    delay={i * 0.08}
-                    className="rounded-[1.5rem] bg-card p-6 md:p-8"
-                  >
+                <li key={d.id} className="w-[min(86vw,24rem)] shrink-0">
+                  <Reveal delay={i * 0.08} className="flex h-full flex-col rounded-[1.5rem] bg-card p-6 md:p-8">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <p className="label flex items-center gap-2 !text-accent tabular-nums">
                         {d.period}
-                        {d.current && (
-                          <span
-                            className="size-1.5 animate-pulse rounded-full bg-accent"
-                            aria-label="En cours"
-                          />
-                        )}
+                        {d.current && <span className="size-1.5 animate-pulse rounded-full bg-accent" aria-label="En cours" />}
                       </p>
                       {d.school && (
                         <p className="inline-flex items-center gap-2 rounded-full bg-accent px-3.5 py-1.5 text-sm font-semibold tracking-wide text-accent-foreground">
@@ -223,63 +292,49 @@ export function Experience() {
                         </p>
                       )}
                     </div>
-                    <p className="display mt-4 text-xl !leading-snug sm:text-2xl">
-                      {d.title}
-                    </p>
+                    <p className="display mt-4 text-xl !leading-snug sm:text-2xl">{d.title}</p>
                     <p className="mt-1 text-sm font-medium">{d.short}</p>
                     {(d.schoolFull || d.place) && (
-                      <div className="mt-4 border-t border-border pt-4 text-sm">
-                        {d.schoolFull && (
-                          <p className="font-medium">{d.schoolFull}</p>
-                        )}
-                        {d.place && (
-                          <p className="mt-0.5 text-muted-foreground">
-                            {d.place}
-                          </p>
-                        )}
+                      <div className="mt-auto border-t border-border pt-4 text-sm">
+                        {d.schoolFull && <p className="font-medium">{d.schoolFull}</p>}
+                        {d.place && <p className="mt-0.5 text-muted-foreground">{d.place}</p>}
                       </div>
                     )}
                   </Reveal>
                 </li>
               ))}
-            </ol>
+            </motion.ol>
           </div>
-          <div className="lg:col-span-4 lg:col-start-9">
-            <p className="label">Certifications</p>
-            {certifications.length ? (
-              <ul className="mt-4 grid list-none gap-4">
-                {certifications.map((c) => (
-                  <li key={c.id} className="rounded-[1.5rem] bg-card p-6">
-                    <p className="label !text-accent tabular-nums">
-                      {c.period}
-                    </p>
-                    <p className="display mt-3 text-xl !leading-snug">
-                      {c.title}
-                    </p>
-                    {c.issuer && (
-                      <p className="mt-1 text-sm text-muted-foreground">
-                        {c.issuer}
-                      </p>
-                    )}
-                    {c.href && (
-                      <a
-                        href={c.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="mt-4 inline-flex text-sm underline underline-offset-4 transition-colors hover:text-accent"
-                      >
-                        Voir le certificat
-                      </a>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="mt-4 rounded-[1.5rem] border border-dashed border-border p-6 text-sm text-muted-foreground">
-                Mes premières certifications arrivent bientôt.
-              </p>
-            )}
-          </div>
+        </div>
+
+        <div className="mt-14">
+          <p className="label">Certifications</p>
+          {journalItems.length ? (
+            <>
+              <CertificateJournal
+                className="mt-4"
+                height="clamp(26rem, 62vw, 40rem)"
+                items={journalItems}
+                index={certIndex}
+                onIndexChange={setCertIndex}
+                onOpen={(i) => {
+                  setCertIndex(i);
+                  setCertOpen(true);
+                }}
+              />
+              <CertificateViewer
+                items={journalItems}
+                index={certIndex}
+                open={certOpen}
+                onIndexChange={setCertIndex}
+                onClose={closeCert}
+              />
+            </>
+          ) : (
+            <p className="mt-4 rounded-[1.5rem] border border-dashed border-border p-6 text-sm text-muted-foreground">
+              Mes premières certifications arrivent bientôt.
+            </p>
+          )}
         </div>
       </div>
 

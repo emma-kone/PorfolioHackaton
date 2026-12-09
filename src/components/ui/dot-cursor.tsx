@@ -20,6 +20,7 @@ const FOLLOW_TAU = 0.01;
 const SNAPPINESS = 10;
 const BORDER_WIDTH = 2;
 const HOVER_SCALE = 1.5;
+const LABEL_RADIUS = 46;
 
 const DEFAULTS = {
   headColor: "#CB6CE6",
@@ -62,6 +63,7 @@ function withAlpha(input: string, alpha: number) {
  *  data-cursor="link"                → soulignement (mode lien)
  *  data-cursor="hide"                → masque le curseur
  *  data-cursor="native"              → masque le curseur ET rend le curseur du navigateur
+ *  data-cursor-label="Clique-moi"    → le point devient une pastille portant ce texte
  *
  * Le curseur du navigateur revient aussi tout seul sur une barre de défilement
  * (la barre maison de la page, ou la barre native d'une zone qui défile), et tant
@@ -185,6 +187,9 @@ function DotCursorBase(props: Props) {
     let overHide = false;
     let overNative = false;
     let overRing = false;
+    let labelWanted = "";
+    let labelText = "";
+    let labelOpacity = 0;
     let linkEl: Element | null = null;
 
     let seeded = false;
@@ -248,6 +253,14 @@ function DotCursorBase(props: Props) {
     const onWindowLeave = () => {
       if (inside) exitTo(targetX, targetY);
     };
+    // Un clic peut changer ce qu'il y a sous le curseur (dossier qui s'ouvre, libellé qui change) :
+    // on refait le test de survol sans attendre le prochain mouvement.
+    const onClick = () => {
+      window.setTimeout(() => {
+        hitDirty = true;
+      }, 60);
+    };
+    window.addEventListener("click", onClick, { passive: true });
     window.addEventListener("pointermove", onMove, { passive: true });
     document.documentElement.addEventListener("pointerleave", onWindowLeave);
 
@@ -287,6 +300,10 @@ function DotCursorBase(props: Props) {
         hideNativeCursor(inside && !overNative);
         linkEl = el?.closest(LINK_SELECTOR) ?? null;
         overRing = !!el?.closest(RING_SELECTOR);
+        labelWanted = overHide
+          ? ""
+          : (el?.closest("[data-cursor-label]")?.getAttribute("data-cursor-label") ?? "");
+        if (labelWanted) labelText = labelWanted;
         hitDirty = false;
       }
 
@@ -366,12 +383,17 @@ function DotCursorBase(props: Props) {
       }
 
       const ease = 1 - Math.exp(-dt * (SNAPPINESS * 1.5));
-      const targetRadius =
-        overRing || isLink ? (p.size * HOVER_SCALE) / 2 : p.size / 2;
+      const hasLabel = !!labelWanted && !isLink;
+      const targetRadius = hasLabel
+        ? LABEL_RADIUS
+        : overRing || isLink
+          ? (p.size * HOVER_SCALE) / 2
+          : p.size / 2;
       radius += (targetRadius - radius) * ease;
-      fillOpacity += ((overRing || isLink ? 0 : 1) - fillOpacity) * ease;
+      fillOpacity += ((!hasLabel && (overRing || isLink) ? 0 : 1) - fillOpacity) * ease;
       strokeOpacity +=
-        ((overRing && !isLink ? 1 : 0) - strokeOpacity) * ease;
+        ((overRing && !isLink && !hasLabel ? 1 : 0) - strokeOpacity) * ease;
+      labelOpacity += ((hasLabel ? 1 : 0) - labelOpacity) * ease;
       lineOpacity += ((isLink ? 1 : 0) - lineOpacity) * ease;
       lineWidth += (lineTargetWidth - lineWidth) * ease;
 
@@ -402,6 +424,22 @@ function DotCursorBase(props: Props) {
           ctx.fillStyle = withAlpha(p.headColor, fillOpacity);
           ctx.fill();
         }
+        // Pastille à texte : le libellé apparaît quand le disque a presque fini de grandir.
+        const textAlpha = labelOpacity * Math.max(0, (radius - p.size / 2) / (LABEL_RADIUS - p.size / 2));
+        if (labelText && textAlpha > 0.05) {
+          const words = labelText.split(" ");
+          const lines = words.length > 1 && labelText.length > 10
+            ? [words.slice(0, Math.ceil(words.length / 2)).join(" "), words.slice(Math.ceil(words.length / 2)).join(" ")]
+            : [labelText];
+          ctx.font = '600 13px "Bricolage Grotesque", system-ui, sans-serif';
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillStyle = `rgba(255,255,255,${textAlpha})`;
+          const lh = 15;
+          lines.forEach((ln, i) =>
+            ctx.fillText(ln, ballX, ballY + (i - (lines.length - 1) / 2) * lh)
+          );
+        }
       }
 
       raf = requestAnimationFrame(frame);
@@ -412,6 +450,7 @@ function DotCursorBase(props: Props) {
       cancelAnimationFrame(raf);
       hideNativeCursor(false);
       window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("click", onClick);
       window.removeEventListener("resize", resize);
       ro?.disconnect();
       document.documentElement.removeEventListener(

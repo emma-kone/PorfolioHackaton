@@ -5,6 +5,7 @@ import ons from "@/assets/images/projects/ons.webp"
 import yagaz from "@/assets/images/projects/yagaz.jpg"
 import airCi from "@/assets/images/projects/air-cote-divoire.webp"
 import niala from "@/assets/images/projects/niala.webp"
+import meubles from "@/assets/images/projects/meubles.webp"
 import type { ArtPreset } from "@/components/ui/glass-folder-cards"
 
 export type Project = {
@@ -112,6 +113,20 @@ export const categories: ProjectCategory[] = [
         screenshots: [niala],
         url: "https://niala.vercel.app/",
       },
+      {
+        id: "meubles",
+        title: "Site web de meubles",
+        kind: "Site e-commerce de meubles",
+        status: "Projet personnel",
+        summary:
+          "Site de vente de meubles : catalogue par catégories (canapés, chambre…), carrousel d'accueil, favoris, panier et mise en avant des garanties (paiement sécurisé, livraison, retours).",
+        objective:
+          "Un projet personnel, fait comme ça : il n'était destiné à personne. Je l'ai conçu et développé pour m'entraîner à construire une vraie boutique en ligne, du design à l'intégration.",
+        role: "Conception, web design et développement frontend.",
+        tech: ["React", "Vite", "JavaScript", "UI Design"],
+        screenshots: [meubles],
+        url: "https://galerie-edi.vercel.app",
+      },
     ],
   },
   {
@@ -156,7 +171,7 @@ export const categories: ProjectCategory[] = [
         tech: ["UI Design"],
         screenshots: [airCi],
         urlLabel: "Voir la maquette Figma",
-        url: "https://www.figma.com/design/mJUCPZv9Jznh68GzAzRdKv/Untitled?node-id=0-1&t=PwHfMxAMDNNhRaCU-1",
+        url: "https://www.figma.com/design/mJUCPZv9Jznh68GzAzRdKv/Untitled?node-id=0-1&t=CarAV5663eYdGrIU-1",
       },
     ],
   },

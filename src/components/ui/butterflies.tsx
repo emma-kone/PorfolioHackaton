@@ -3,6 +3,7 @@ import { useReducedMotion } from "framer-motion"
 import { startButterflyDrift } from "@/lib/butterfly-drift"
 import { useMediaQuery } from "@/hooks/use-media-query"
 import { useTheme } from "@/hooks/use-theme"
+import { isNoel } from "@/lib/noel"
 
 /**
  * Papillons (WebGL) qui volent derrière tout le portfolio et fuient le curseur.
@@ -19,9 +20,11 @@ export function Butterflies() {
     const canvas = ref.current
     if (!canvas || reduced) return
     const dark = theme === "dark"
+    const noel = isNoel()
     const stop = startButterflyDrift(canvas, null, {
-      baseColor: dark ? "#a78bfa" : "#7c4dff",
-      accentColor: dark ? "#f0abfc" : "#e9c9ff",
+      // Noël : papillons givrés aux reflets dorés ; le reste de l'année, violets.
+      baseColor: noel ? (dark ? "#bfe6ff" : "#5aa9e6") : dark ? "#a78bfa" : "#7c4dff",
+      accentColor: noel ? (dark ? "#ffd76a" : "#f5b83d") : dark ? "#f0abfc" : "#e9c9ff",
       density: small ? 18 : 34,
       size: small ? 55 : 70,
       speed: 80,

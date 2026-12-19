@@ -2,6 +2,8 @@ import { useEffect, useState } from "react"
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
 import { Menu, X } from "lucide-react"
 import { BrandLogo } from "@/components/ui/brand-logo"
+import { SantaHat } from "@/components/ui/noel"
+import { isNoel } from "@/lib/noel"
 import { SunMoonThemeToggle } from "@/components/ui/sun-moon-theme-toggle"
 import { useActiveSection } from "@/hooks/use-active-section"
 import { nav, site } from "@/data/site"
@@ -45,7 +47,10 @@ export function Header() {
           )}
         >
           <a href="#accueil" onClick={() => setOpen(false)} className="flex items-center gap-2.5" aria-label={`${site.name} — retour à l'accueil`}>
-            <BrandLogo className="h-9 w-auto text-foreground" />
+            <span className="relative inline-block">
+              <BrandLogo className="h-9 w-auto text-foreground" />
+              {isNoel() && <SantaHat className="pointer-events-none absolute -left-2 -top-[17px] w-[34px] -rotate-[14deg]" />}
+            </span>
           </a>
 
           <nav aria-label="Navigation principale" className="hidden lg:block">

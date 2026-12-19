@@ -223,3 +223,17 @@ html.dot-cursor-on,
 html.dot-cursor-on * {
   cursor: none !important;
 }
+
+/* ---- Ambiance de Noël ---- */
+.noel-bulb {
+  filter: drop-shadow(0 0 5px currentColor);
+  animation: noel-twinkle 2.4s ease-in-out infinite;
+}
+@keyframes noel-twinkle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .noel-bulb { animation: none; }
+}
+.noel-folder { filter: drop-shadow(0 0 16px rgb(255 215 106 / 0.28)); }

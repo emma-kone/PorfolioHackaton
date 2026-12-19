@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useState } from "react"
+import { NoelBanner, NoelGarland, NoelSparkles, NoelTrail } from "@/components/ui/noel"
+import { isNoel } from "@/lib/noel"
 import { AnimatePresence } from "framer-motion"
 import { Butterflies } from "@/components/ui/butterflies"
 import { Scrollbar } from "@/components/ui/scrollbar"
@@ -17,6 +19,7 @@ import { useSmoothScroll } from "@/hooks/use-smooth-scroll"
 
 export default function App() {
   useSmoothScroll()
+  const noel = isNoel()
 
   // Chaque actualisation repart du début : préchargement, puis haut de page.
   useEffect(() => {
@@ -49,6 +52,14 @@ export default function App() {
         Aller au contenu
       </a>
       {loaded && <Butterflies />}
+      {loaded && noel && (
+        <>
+          <NoelSparkles />
+          <NoelGarland />
+          <NoelTrail />
+          <NoelBanner />
+        </>
+      )}
       {loaded && <Scrollbar />}
       <DotCursor />
       <Header />

@@ -8,6 +8,8 @@ import { FolderShowcase } from "@/components/sections/folder-showcase"
 import { UserCursorArea } from "@/components/ui/user-cursor"
 import { useMediaQuery } from "@/hooks/use-media-query"
 import { useTheme } from "@/hooks/use-theme"
+import { FolderBow } from "@/components/ui/noel"
+import { isNoel } from "@/lib/noel"
 import { categories, type Project, type ProjectCategory } from "@/data/projects"
 
 const SHEET_ART: ArtPreset[] = ["aurora", "dusk", "glacier", "verdant", "ember"]
@@ -25,6 +27,7 @@ function toFiles(cat: ProjectCategory): FolderFile[] {
 
 export function Projects() {
   const theme = useTheme()
+  const noel = isNoel()
   const narrow = useMediaQuery("(max-width: 389px)")
   const [openId, setOpenId] = useState<string | null>(null)
   const [selected, setSelected] = useState<{ project: Project; category: string } | null>(null)
@@ -57,6 +60,10 @@ export function Projects() {
           {categories.map((cat, i) => (
             <li key={cat.id} className={`flex flex-col items-center pt-14 md:pt-24 ${STAGGER[i % STAGGER.length]}`}>
               <UserCursorArea label="Clique moi" clip={false}>
+                <div className={noel ? "noel-folder relative" : "relative"}>
+                {noel && (
+                  <FolderBow className="pointer-events-none absolute -left-3 top-[31%] z-20 w-16 -rotate-12 drop-shadow-md" />
+                )}
                 <GlassFolder
                   label={cat.label}
                   meta={`${cat.projects.length} ${cat.projects.length > 1 ? "projets" : "projet"}`}
@@ -73,6 +80,7 @@ export function Projects() {
                   onActivate={() => setShowcase(cat)}
                   onFileSelect={(_, idx) => setSelected({ project: cat.projects[idx], category: cat.label })}
                 />
+                </div>
               </UserCursorArea>
               <p className="mt-6 max-w-[17rem] text-center text-sm text-muted-foreground">{cat.description}</p>
             </li>

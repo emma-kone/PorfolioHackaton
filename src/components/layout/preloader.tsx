@@ -4,6 +4,7 @@ import { GESTURE_END, LogoGesture, type GestureHandle } from "@/components/ui/lo
 import ParticleTether from "@/components/ui/particle-tether"
 import { useMediaQuery } from "@/hooks/use-media-query"
 import { site } from "@/data/site"
+import { isNoel, newYear } from "@/lib/noel"
 
 /** Durée du geste qui trace le logo (s). */
 const DRAW_S = 3.4
@@ -96,6 +97,14 @@ export function Preloader({ onComplete }: { onComplete: () => void }) {
       <ParticleTether width={size} height={size} dotColor={dot} density={small ? 180 : 260} speed={reduced ? 10 : 45} />
 
       <LogoGesture handleRef={gesture} className="mt-8 w-[min(18rem,70vw)] text-foreground sm:w-80" />
+
+      {isNoel() && (
+        <p className="label mt-6 text-center">
+          <span aria-hidden className="text-[#ffd76a]">✦ </span>
+          Joyeuses fêtes · bonne année {newYear()}
+          <span aria-hidden className="text-[#ffd76a]"> ✦</span>
+        </p>
+      )}
     </motion.div>
   )
 }

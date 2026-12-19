@@ -6,6 +6,8 @@ import yagaz from "@/assets/images/projects/yagaz.jpg"
 import airCi from "@/assets/images/projects/air-cote-divoire.webp"
 import niala from "@/assets/images/projects/niala.webp"
 import meubles from "@/assets/images/projects/meubles.webp"
+import airCiSite from "@/assets/images/projects/air-ci-site.png"
+import ovation from "@/assets/images/projects/ovation.png"
 import type { ArtPreset } from "@/components/ui/glass-folder-cards"
 
 export type Project = {
@@ -39,7 +41,7 @@ export type ProjectCategory = {
 const WEB_TECH = ["Vue.js", "HTML", "CSS", "TypeScript"]
 const WEB_ROLE = "Web designer et développeuse frontend."
 
-/** ✎ Un dossier affiche au maximum ses 6 derniers projets (MAX_VISIBLE dans glass-folder-cards). */
+/** ✎ Un dossier affiche au maximum ses 8 derniers projets (MAX_VISIBLE dans glass-folder-cards). */
 export const categories: ProjectCategory[] = [
   {
     id: "web",
@@ -126,6 +128,33 @@ export const categories: ProjectCategory[] = [
         tech: ["React", "Vite", "JavaScript", "UI Design"],
         screenshots: [meubles],
         url: "https://galerie-edi.vercel.app",
+      },
+      {
+        id: "ovation",
+        title: "Ovation",
+        kind: "Plateforme de réservation d'événements",
+        summary:
+          "Plateforme qui réunit au même endroit les prestataires d'événements en Côte d'Ivoire (salles de réception, traiteurs, décoration, sonorisation, vaisselle, tenues, mobilier). On compare les offres avec leurs prix affichés, on réserve des packs complets prêts à l'emploi, ou on publie une demande pour recevoir des devis.",
+        objective:
+          "Simplifier l'organisation d'un événement : comparer les prestataires en toute transparence, composer un pack selon son budget et laisser les entreprises venir avec leurs devis.",
+        role: "Web design et développement frontend.",
+        tech: ["React", "TypeScript", "UI Design"],
+        screenshots: [ovation],
+        url: "https://ovation-ten.vercel.app/",
+      },
+      {
+        id: "air-ci-site",
+        title: "Air Côte d'Ivoire",
+        kind: "Site web de compagnie aérienne",
+        status: "Concept — site réalisé",
+        summary:
+          "Site web imaginé pour Air Côte d'Ivoire, développé à partir de ma maquette : page d'accueil immersive, moteur de réservation de vol (aller-retour ou aller simple, enregistrement, réservations, statut de vol) et navigation claire entre la compagnie, les destinations, l'expérience à bord, le programme Smiles et le fret.",
+        objective:
+          "Un exercice, pas une commande : transformer ma maquette en site fonctionnel et repenser l'expérience de réservation pour qu'elle soit simple et à l'image de la compagnie.",
+        role: "Web design et développement frontend.",
+        tech: ["Vue.js", "HTML", "CSS", "TypeScript"],
+        screenshots: [airCiSite],
+        url: "https://air-cote-divoire.vercel.app/",
       },
     ],
   },

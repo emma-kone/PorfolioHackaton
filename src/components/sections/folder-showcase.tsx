@@ -4,6 +4,8 @@ import { motion, useReducedMotion } from "framer-motion"
 import { ArrowUpRight, X } from "lucide-react"
 import TumbleDeckShowcase, { type TumbleCard } from "@/components/ui/tumble-deck-showcase"
 import type { Project, ProjectCategory } from "@/data/projects"
+import { useLang } from "@/hooks/use-lang"
+import { ui } from "@/data/ui"
 
 /**
  * Page d'un dossier : tous ses projets en pile qui bascule (TumbleDeckShowcase).
@@ -22,6 +24,7 @@ export function FolderShowcase({
   onOpenProject: (project: Project) => void
   onClose: () => void
 }) {
+  const { t } = useLang()
   const reduced = useReducedMotion()
   const panel = useRef<HTMLDivElement>(null)
   const closeBtn = useRef<HTMLButtonElement>(null)
@@ -32,9 +35,9 @@ export function FolderShowcase({
       category.projects.map((p) => ({
         // Sans capture : une page neutre du site (jamais d'image cassée).
         src: p.screenshots[0] ?? "/images/manou-placeholder.svg",
-        alt: `${p.title}, ${p.kind}`,
+        alt: `${t(p.title)}, ${t(p.kind)}`,
       })),
-    [category],
+    [category, t],
   )
   const project = category.projects[index] ?? category.projects[0]
   const total = category.projects.length
@@ -96,7 +99,7 @@ export function FolderShowcase({
       >
         <div className="flex items-center justify-between gap-4 px-5 py-3 md:px-10">
           <span className="label">
-            Dossier · {total} {total > 1 ? "projets" : "projet"}
+            {t(ui.folder)} · {total} {t(total > 1 ? ui.projects : ui.project)}
           </span>
           <button
             ref={closeBtn}
@@ -104,15 +107,15 @@ export function FolderShowcase({
             onClick={onClose}
             className="tap flex items-center gap-2 rounded-full bg-muted px-5 text-sm transition-colors hover:bg-foreground hover:text-background"
           >
-            Fermer <X className="size-4" aria-hidden />
+            {t(ui.close)} <X className="size-4" aria-hidden />
           </button>
         </div>
 
         <div className="px-5 md:px-10">
           <h3 id="folder-title" className="display text-[clamp(2rem,4.5vw,3.75rem)]">
-            {category.label}
+            {t(category.label)}
           </h3>
-          <p className="mt-1 text-sm text-muted-foreground">{category.description}</p>
+          <p className="mt-1 text-sm text-muted-foreground">{t(category.description)}</p>
         </div>
 
         <div className="relative min-h-0 flex-1">
@@ -122,7 +125,7 @@ export function FolderShowcase({
             aspect={1.6}
             depth={Math.min(5, Math.max(1, total - 1))}
             background="transparent"
-            ariaLabel={`Projets du dossier ${category.label}`}
+            ariaLabel={`${t(ui.folderContents)} ${t(category.label)}`}
             onIndexChange={setIndex}
           />
         </div>
@@ -130,20 +133,20 @@ export function FolderShowcase({
         <div className="flex flex-col gap-4 border-t border-border px-5 py-4 sm:flex-row sm:items-center sm:justify-between md:px-10">
           <div aria-live="polite">
             <p className="label">
-              {String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")} · {project.kind}
+              {String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")} · {t(project.kind)}
             </p>
-            <p className="display mt-1 text-2xl">{project.title}</p>
+            <p className="display mt-1 text-2xl">{t(project.title)}</p>
           </div>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
             {total > 1 && (
-              <p className="text-sm text-muted-foreground">Fais défiler, glisse ou clique sur la pile.</p>
+              <p className="text-sm text-muted-foreground">{t(ui.deckHint)}</p>
             )}
             <button
               type="button"
               onClick={() => onOpenProject(project)}
               className="tap inline-flex items-center gap-2 rounded-full bg-foreground px-5 text-sm text-background transition-colors hover:bg-accent hover:text-accent-foreground"
             >
-              Voir la fiche <ArrowUpRight className="size-4" aria-hidden />
+              {t(ui.seeDetails)} <ArrowUpRight className="size-4" aria-hidden />
             </button>
           </div>
         </div>

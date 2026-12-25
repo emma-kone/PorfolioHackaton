@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Une question pour toi</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%23e5195f' d='M16 28C4 20 2 13 5 8s9-4 11 1c2-5 8-6 11-1s1 12-11 20z'/></svg>" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap" rel="stylesheet" />
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        margin: 0; min-height: 100svh; display: grid; place-items: center; overflow: hidden; padding: 24px; text-align: center;
+        font-family: "Bricolage Grotesque", "Segoe UI", sans-serif; color: #5b0b2b; background: #ffc9d8;
+      }
+      main { position: relative; z-index: 1; width: min(100%, 44rem); }
+      #heart { width: clamp(120px, 28vmin, 210px); overflow: visible; animation: beat 1.3s ease-in-out infinite; }
+      @keyframes beat { 0%, 45%, 100% { transform: scale(1); } 15% { transform: scale(1.09); } 30% { transform: scale(1.02); } }
+      h1 { margin: 20px 0 0; font-size: clamp(2.3rem, 8vw, 4.6rem); line-height: 0.98; letter-spacing: -0.04em; font-weight: 750; text-wrap: balance; }
+      p { min-height: 1.5em; margin: 16px 0 28px; font-size: 1.15rem; }
+      #buttons { display: flex; justify-content: center; align-items: center; gap: 18px; min-height: 64px; }
+      button {
+        min-height: 52px; padding: 0 30px; border: 0; border-radius: 999px; cursor: pointer; font: inherit; font-weight: 700; font-size: 1.15rem;
+        transition: transform 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.3), background-color 0.2s;
+      }
+      button:focus-visible { outline: 3px solid #5b0b2b; outline-offset: 4px; }
+      #yes { background: #d3124f; color: #fff; }
+      #yes:hover { background: #ad0c3f; }
+      #no { background: #fff; color: #5b0b2b; position: relative; z-index: 2; }
+      .drop { position: fixed; top: -40px; pointer-events: none; }
+      body.won #buttons { display: none; }
+      @media (prefers-reduced-motion: reduce) { #heart { animation: none; } button { transition: none; } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <svg id="heart" viewBox="0 0 100 92" aria-hidden="true">
+        <path fill="#e5195f" d="M50 90C12 62 2 42 7 23 12 4 37 0 50 21 63 0 88 4 93 23c5 19-5 39-43 67z" />
+        <path fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7" d="M18 32c0-9 6-15 14-15" />
+        <circle cx="37" cy="42" r="4" fill="#5b0b2b" /><circle cx="63" cy="42" r="4" fill="#5b0b2b" />
+        <path id="mouth" fill="none" stroke="#5b0b2b" stroke-width="4" stroke-linecap="round" d="M41 54q9 9 18 0" />
+      </svg>
+      <h1 id="title"></h1>
+      <p id="note" aria-live="polite"></p>
+      <div id="buttons">
+        <button id="yes" type="button"></button>
+        <button id="no" type="button"></button>
+      </div>
+    </main>
+    <script>
+      const $ = (id) => document.getElementById(id)
+      const params = new URLSearchParams(location.search)
+      // Personnalisation : ?pour=Prénom. Langue : celle choisie sur le portfolio, ou ?lang=en.
+      const name = (params.get("pour") || "").trim().slice(0, 24)
+      let lang = params.get("lang")
+      try { lang ??= localStorage.getItem("manou-lang") } catch {}
+      const T = {
+        fr: {
+          title: (name ? name + ", veux" : "Veux") + "-tu être ma Saint-Valentin ?", hint: "Réponds avec ton cœur.", yes: "Oui", no: "Non",
+          tries: ["Oups, il a glissé.", "Tu es sûr(e) de toi ?", "Vraiment, vraiment ?", "Le bouton Oui est très bien aussi.", "Il commence à fatiguer…", "Bon. Il a changé d'avis."],
+          won: "Je le savais !", wonNote: "Réponse enregistrée. Aucun retour possible.",
+        },
+        en: {
+          title: (name ? name + ", will" : "Will") + " you be my Valentine?", hint: "Answer with your heart.", yes: "Yes", no: "No",
+          tries: ["Oops, it slipped.", "Are you sure?", "Really, really sure?", "The Yes button is lovely too.", "It's getting tired…", "Fine. It changed its mind."],
+          won: "I knew it!", wonNote: "Answer saved. No take-backs.",
+        },
+      }
+      lang = lang === "en" ? "en" : "fr"
+      const t = T[lang]
+      const calm = matchMedia("(prefers-reduced-motion: reduce)").matches
+      document.documentElement.lang = lang
+      document.title = t.title
+      $("title").textContent = t.title
+      $("note").textContent = t.hint
+      $("yes").textContent = t.yes
+      $("no").textContent = t.no
+
+      let count = 0
+      let x = 0
+      let y = 0
+      function escape() {
+        if (count >= t.tries.length) return
+        $("note").textContent = t.tries[count++]
+        $("yes").style.transform = `scale(${1 + count * 0.12})`
+        $("mouth").setAttribute("d", count > 2 ? "M41 58q9 -7 18 0" : "M42 55h16")
+        if (count === t.tries.length) {
+          // Dernier essai : le « Non » abandonne et devient un deuxième « Oui ».
+          $("no").textContent = t.yes
+          $("no").style.transform = `translate(${count * 6}px, 0)`
+          return
+        }
+        // Nouvelle place au hasard, toujours entièrement dans l'écran et loin de l'ancienne.
+        const r = $("no").getBoundingClientRect()
+        const home = { left: r.left - x, top: r.top - y }
+        let left, top, guard = 0
+        do {
+          left = 16 + Math.random() * (innerWidth - r.width - 32)
+          top = 16 + Math.random() * (innerHeight - r.height - 32)
+        } while (Math.hypot(left - r.left, top - r.top) < Math.min(innerWidth, innerHeight) * 0.35 && ++guard < 20)
+        x = left - home.left
+        y = top - home.top
+        $("no").style.transform = `translate(${x}px, ${y}px)`
+      }
+      function win() {
+        document.body.classList.add("won")
+        $("title").textContent = t.won
+        $("note").textContent = t.wonNote
+        $("mouth").setAttribute("d", "M38 52q12 16 24 0")
+        if (calm) return
+        for (let i = 0; i < 60; i++) {
+          const el = document.createElement("div")
+          const size = 14 + Math.random() * 26
+          el.className = "drop"
+          el.style.left = Math.random() * 100 + "vw"
+          el.innerHTML = `<svg width="${size}" viewBox="0 0 100 92"><path fill="${["#e5195f", "#ff6f9c", "#fff", "#5b0b2b"][i % 4]}" d="M50 90C12 62 2 42 7 23 12 4 37 0 50 21 63 0 88 4 93 23c5 19-5 39-43 67z"/></svg>`
+          document.body.append(el)
+          el.animate([{ transform: "none" }, { transform: `translate(${Math.random() * 120 - 60}px, 112vh) rotate(${Math.random() * 360 - 180}deg)` }], {
+            duration: 2600 + Math.random() * 2600, delay: Math.random() * 1800, easing: "ease-in", fill: "backwards",
+          }).onfinish = () => el.remove()
+        }
+      }
+      // Souris : il fuit au survol. Tactile et clavier : il fuit quand on appuie.
+      $("no").addEventListener("pointerenter", (e) => e.pointerType === "mouse" && escape())
+      $("no").addEventListener("click", () => (count >= t.tries.length ? win() : escape()))
+      $("yes").addEventListener("click", win)
+    </script>
+  </body>
+</html>

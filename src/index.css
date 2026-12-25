@@ -226,7 +226,6 @@ html.dot-cursor-on * {
 
 /* ---- Ambiance de Noël ---- */
 .noel-bulb {
-  filter: drop-shadow(0 0 5px currentColor);
   animation: noel-twinkle 2.4s ease-in-out infinite;
 }
 @keyframes noel-twinkle {

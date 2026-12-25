@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef } from "react"
 import { createPortal } from "react-dom"
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
 import { ArrowUpRight, ChevronLeft, ChevronRight, X } from "lucide-react"
+import { useLang } from "@/hooks/use-lang"
+import { ui } from "@/data/ui"
 
 export type ViewerItem = {
   id: string
@@ -34,6 +36,7 @@ export function CertificateViewer({
   onIndexChange: (i: number) => void
   onClose: () => void
 }) {
+  const { t } = useLang()
   const reduced = useReducedMotion()
   const panel = useRef<HTMLDivElement>(null)
   const closeBtn = useRef<HTMLButtonElement>(null)
@@ -98,7 +101,7 @@ export function CertificateViewer({
             ref={panel}
             role="dialog"
             aria-modal="true"
-            aria-label={`Certificat : ${item.title}`}
+            aria-label={`${t(ui.certificate)} : ${item.title}`}
             data-lenis-prevent
             className="absolute inset-0 flex flex-col items-center justify-center gap-4 px-3 py-16 sm:px-20"
             initial={reduced ? false : { opacity: 0, scale: 0.96 }}
@@ -124,13 +127,13 @@ export function CertificateViewer({
               onClick={onClose}
               className="tap absolute right-4 top-4 z-10 flex items-center gap-2 rounded-full bg-white/90 px-5 text-sm font-medium text-black transition hover:bg-white sm:right-6 sm:top-6"
             >
-              Fermer <X className="size-4" aria-hidden />
+              {t(ui.close)} <X className="size-4" aria-hidden />
             </button>
 
-            <button type="button" aria-label="Certificat précédent" className={`${arrow} left-3 sm:left-6`} disabled={index <= 0} onClick={() => step(-1)}>
+            <button type="button" aria-label={t(ui.previousCertificate)} className={`${arrow} left-3 sm:left-6`} disabled={index <= 0} onClick={() => step(-1)}>
               <ChevronLeft className="size-6" aria-hidden />
             </button>
-            <button type="button" aria-label="Certificat suivant" className={`${arrow} right-3 sm:right-6`} disabled={index >= n - 1} onClick={() => step(1)}>
+            <button type="button" aria-label={t(ui.nextCertificate)} className={`${arrow} right-3 sm:right-6`} disabled={index >= n - 1} onClick={() => step(1)}>
               <ChevronRight className="size-6" aria-hidden />
             </button>
 
@@ -139,7 +142,7 @@ export function CertificateViewer({
                 <motion.img
                   key={item.id}
                   src={item.image}
-                  alt={`${item.ongoing ? "Formation en cours" : "Certificat"} : ${item.title}`}
+                  alt={`${t(item.ongoing ? ui.ongoingCourse : ui.certificate)} : ${item.title}`}
                   draggable={false}
                   className="max-h-full max-w-full rounded-lg bg-white object-contain shadow-2xl"
                   initial={reduced ? false : { opacity: 0, x: 24 }}
@@ -164,7 +167,7 @@ export function CertificateViewer({
                 </span>
                 {item.href && (
                   <a href={item.href} target="_blank" rel="noopener noreferrer" className="link-draw inline-flex items-center gap-1.5">
-                    {item.hrefLabel ?? "Ouvrir le PDF"} <ArrowUpRight className="size-4" aria-hidden />
+                    {item.hrefLabel ?? t(ui.openPdf)} <ArrowUpRight className="size-4" aria-hidden />
                   </a>
                 )}
               </div>

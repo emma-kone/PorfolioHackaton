@@ -1,5 +1,7 @@
 import * as React from "react"
 import { ChevronLeft, ChevronRight, Expand } from "lucide-react"
+import { useLang } from "@/hooks/use-lang"
+import { ui } from "@/data/ui"
 
 /* Carnet de certificats : adapté du « Journal Spread Carousel ». Chaque double page montre un
    certificat épinglé sur la page de droite et sa fiche (titre, date, organisme) à gauche. On
@@ -103,11 +105,12 @@ const CSS =
   "@media (prefers-reduced-motion:reduce){.cj-btn{transition:none}}"
 
 function Sheet({ c, n, i }: { c: JournalCertificate; n: number; i: number }) {
+  const { t } = useLang()
   return (
     <div className="cj-sheet">
       <div className="cj-note" style={{ left: "7%", top: "30%", width: "37%" }}>
         <small>
-          {c.ongoing ? "Formation en cours" : "Certificat"} {i + 1} / {n}
+          {t(c.ongoing ? ui.ongoingCourse : ui.certificate)} {i + 1} / {n}
         </small>
         <b>{c.title}</b>
         <span>
@@ -128,11 +131,12 @@ export function CertificateJournal({
   onIndexChange,
   onOpen,
   height = "32rem",
-  label = "Carnet de certificats",
-  openLabel = "Voir en grand",
-  cursorLabel = "Voir en grand",
+  label,
+  openLabel,
+  cursorLabel,
   className,
 }: CertificateJournalProps) {
+  const { t } = useLang()
   const n = items.length
   const start = clamp(indexProp ?? 0, 0, Math.max(0, n - 1))
   const [index, setIndex] = React.useState(start)
@@ -332,7 +336,7 @@ export function CertificateJournal({
       tabIndex={0}
       role="region"
       aria-roledescription="carrousel"
-      aria-label={label}
+      aria-label={label ?? t(ui.certificateJournal)}
       onKeyDown={onKeyDown}
     >
       <style>{CSS}</style>
@@ -341,7 +345,7 @@ export function CertificateJournal({
         ref={stageRef}
         className="cj-stage"
         data-drag={dragging ? "" : undefined}
-        data-cursor-label={cursorLabel}
+        data-cursor-label={cursorLabel ?? t(ui.viewLarger)}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
@@ -360,10 +364,10 @@ export function CertificateJournal({
                 data-i={i}
                 role="group"
                 aria-roledescription="double page"
-                aria-label={`${c.title}${c.ongoing ? " (en cours)" : ""}, ${i + 1} sur ${n}`}
+                aria-label={`${c.title}${c.ongoing ? ` (${t(ui.ongoing)})` : ""}, ${i + 1} ${t(ui.of)} ${n}`}
                 aria-hidden={i !== index}
               >
-                <span className="cj-sr">{c.alt ?? `Certificat : ${c.title}`}</span>
+                <span className="cj-sr">{c.alt ?? `${t(ui.certificate)} : ${c.title}`}</span>
                 {(["l", "r"] as const).map((side, k) => (
                   <div
                     key={side}
@@ -385,22 +389,22 @@ export function CertificateJournal({
       </div>
 
       <div className="cj-bar">
-        <button type="button" className="cj-btn" aria-label="Certificat précédent" disabled={index <= 0} onClick={() => go(target.current - 1)}>
+        <button type="button" className="cj-btn" aria-label={t(ui.previousCertificate)} disabled={index <= 0} onClick={() => go(target.current - 1)}>
           <ChevronLeft aria-hidden />
         </button>
         <span className="cj-count" aria-hidden="true">
           {index + 1} / {n}
         </span>
-        <button type="button" className="cj-btn" aria-label="Certificat suivant" disabled={index >= n - 1} onClick={() => go(target.current + 1)}>
+        <button type="button" className="cj-btn" aria-label={t(ui.nextCertificate)} disabled={index >= n - 1} onClick={() => go(target.current + 1)}>
           <ChevronRight aria-hidden />
         </button>
         <button type="button" className="cj-btn" onClick={() => onOpen?.(target.current)}>
-          <Expand aria-hidden /> {openLabel}
+          <Expand aria-hidden /> {openLabel ?? t(ui.viewLarger)}
         </button>
       </div>
 
       <p className="cj-sr" aria-live="polite">
-        {current ? `${current.title}, ${index + 1} sur ${n}` : ""}
+        {current ? `${current.title}, ${index + 1} ${t(ui.of)} ${n}` : ""}
       </p>
     </div>
   )

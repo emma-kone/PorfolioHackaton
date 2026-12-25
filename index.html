@@ -34,6 +34,10 @@
     <meta name="theme-color" content="#f3eee5" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#14120f" media="(prefers-color-scheme: dark)" />
     <script>
+      // Applique la langue choisie avant le premier rendu (français par défaut).
+      try {
+        if (localStorage.getItem('manou-lang') === 'en') document.documentElement.lang = 'en'
+      } catch (e) {}
       // Applique le thème avant le premier rendu pour éviter tout flash.
       try {
         var t = localStorage.getItem('manou-theme')

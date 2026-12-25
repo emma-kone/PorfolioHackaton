@@ -1,10 +1,13 @@
 import { LayoutTemplate, MousePointerClick, PenTool, Smartphone, type LucideIcon } from "lucide-react"
+import { Garland } from "@/components/ui/noel-garland"
 import { IconGrid, type IconGridItem } from "@/components/ui/icon-set"
 import { Logo } from "@/components/ui/logo"
 import { MaskLine, Reveal } from "@/components/ui/reveal"
 import { SectionHead } from "@/components/ui/section-head"
 import { logos, logoInk, logoTint } from "@/lib/logos"
 import { skillGroups, type Skill, type LucideKey } from "@/data/skills"
+import { useLang, type Text } from "@/hooks/use-lang"
+import { ui } from "@/data/ui"
 
 const lucide: Record<LucideKey, LucideIcon> = {
   pen: PenTool,
@@ -13,40 +16,42 @@ const lucide: Record<LucideKey, LucideIcon> = {
   prototype: MousePointerClick,
 }
 
-function toItem(s: Skill): IconGridItem {
+function toItem(s: Skill, t: (text: Text) => string): IconGridItem {
   if ("logo" in s) {
-    return { id: s.id, name: s.name, tint: logoTint(s.logo), ink: logoInk(s.logo), brand: true, icon: <Logo id={s.logo} className="size-full" />, href: logos[s.logo].href }
+    return { id: s.id, name: t(s.name), tint: logoTint(s.logo), ink: logoInk(s.logo), brand: true, icon: <Logo id={s.logo} className="size-full" />, href: logos[s.logo].href }
   }
   const Icon = lucide[s.lucide]
-  return { id: s.id, name: s.name, tint: s.color, ink: "#ffffff", brand: false, icon: <Icon className="size-full" strokeWidth={1.6} aria-hidden /> }
+  return { id: s.id, name: t(s.name), tint: s.color, ink: "#ffffff", brand: false, icon: <Icon className="size-full" strokeWidth={1.6} aria-hidden /> }
 }
 
 export function Skills() {
+  const { t } = useLang()
   return (
     <section id="competences" className="py-24 md:py-36">
       <div className="wrap">
-        <SectionHead index="06" label="Compétences" />
+        <SectionHead index="06" label={t(ui.skills)} />
 
         <div className="mt-12 grid gap-6 lg:grid-cols-12">
           <h2 className="display text-[clamp(2.5rem,6vw,5.25rem)] lg:col-span-7">
-            <MaskLine>La boîte</MaskLine>
+            <MaskLine>{t(ui.skillsTitle1)}</MaskLine>
             <MaskLine delay={0.1}>
-              <span className="text-accent">à outils.</span>
+              <span className="text-accent">{t(ui.skillsTitle2)}</span>
             </MaskLine>
           </h2>
           <Reveal delay={0.15} className="lg:col-span-4 lg:col-start-9 lg:self-end">
-            <p className="text-muted-foreground">Survole une icône : sa couleur de marque éclaire le fond, le logo, lui, ne change jamais.</p>
+            <p className="text-muted-foreground">{t(ui.skillsIntro)}</p>
           </Reveal>
         </div>
 
         <div className="mt-14 grid gap-4">
           {skillGroups.map((g) => (
-            <div key={g.id} className="grid gap-8 rounded-[2rem] bg-card p-6 md:grid-cols-[13rem_1fr] md:gap-12 md:p-10">
+            <div key={g.id} className="relative grid gap-8 rounded-[2rem] bg-card p-6 md:grid-cols-[13rem_1fr] md:gap-12 md:p-10">
               <div>
-                <h3 className="display text-3xl">{g.label}</h3>
-                <p className="label mt-2">{g.note}</p>
+                <h3 className="display text-3xl">{t(g.label)}</h3>
+                <p className="label mt-2">{t(g.note)}</p>
               </div>
-              <IconGrid items={g.skills.map(toItem)} />
+              <IconGrid items={g.skills.map((s) => toItem(s, t))} />
+              <Garland variant="lights" className="inset-x-7 -top-4 text-foreground" swag={220} sag={7} />
             </div>
           ))}
         </div>

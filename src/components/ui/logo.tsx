@@ -12,7 +12,7 @@ export function Logo({ id, className }: { id: LogoId; className?: string }) {
   const gradId = useId()
   const def: LogoDef = logos[id]
 
-  if (def.source === "devicon") {
+  if (def.source !== "path") {
     const img = (layer: string) => (
       <img src={def.file} alt="" aria-hidden draggable={false} className={cn(layer, "object-contain", def.invertOnDark && (layer === "logo-color" ? "invert" : "logo-inv"))} />
     )

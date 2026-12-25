@@ -5,6 +5,8 @@ import ArrowFillButton from "@/components/ui/arrow-fill-button"
 import { Typewriter } from "@/components/ui/typewriter"
 import { MaskLine } from "@/components/ui/reveal"
 import { site } from "@/data/site"
+import { useLang } from "@/hooks/use-lang"
+import { ui } from "@/data/ui"
 
 function Enter({ ready, delay = 0, className, children }: { ready: boolean; delay?: number; className?: string; children: ReactNode }) {
   const reduced = useReducedMotion()
@@ -25,8 +27,9 @@ const PROFILE_HUES = ["#4DA8FF", "#FF7AA8", "var(--accent)"]
 const tint = (i: number) => ({ color: `color-mix(in oklab, ${PROFILE_HUES[i % PROFILE_HUES.length]} 62%, var(--foreground))` })
 
 export function Hero({ ready }: { ready: boolean }) {
+  const { lang, t } = useLang()
   /** « A, B & C » → ["A", "B", "C"] : une ligne par intitulé. */
-  const roleParts = site.role.split(/,\s|\s&\s/)
+  const roleParts = t(site.role).split(/,\s|\s&\s/)
   return (
     <section id="accueil" className="relative flex min-h-svh flex-col pb-8 pt-24 md:pt-28">
       <div className="wrap flex flex-1 flex-col">
@@ -57,10 +60,10 @@ export function Hero({ ready }: { ready: boolean }) {
           <div className="lg:col-span-4 lg:pb-5">
             <Enter ready={ready} delay={0.5}>
               <p className="display text-2xl !leading-tight sm:text-3xl">
-                Je transforme une idée en{" "}
-                <Typewriter texts={site.rotating} start={ready} className="text-accent" />
+                {t(ui.heroLead)}{" "}
+                <Typewriter key={lang} texts={site.rotating[lang]} start={ready} className="text-accent" />
               </p>
-              <p className="mt-5 max-w-sm text-base leading-relaxed text-muted-foreground">{site.statement}</p>
+              <p className="mt-5 max-w-sm text-base leading-relaxed text-muted-foreground">{t(site.statement)}</p>
             </Enter>
           </div>
         </div>
@@ -69,7 +72,7 @@ export function Hero({ ready }: { ready: boolean }) {
           <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-5">
             <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
               <ArrowFillButton
-                btnText="Voir mes projets"
+                btnText={t(ui.seeProjects)}
                 href="#projets"
                 bgColor="var(--foreground)"
                 textColor="var(--background)"
@@ -79,7 +82,7 @@ export function Hero({ ready }: { ready: boolean }) {
                 hoverFillTextColor="var(--accent-foreground)"
               />
               <a href="#contact" className="tap inline-flex items-center rounded-full bg-muted px-6 text-base transition-colors hover:bg-foreground hover:text-background">
-                Me contacter
+                {t(ui.contactMe)}
               </a>
               <a
                 href={site.cv}
@@ -88,11 +91,11 @@ export function Hero({ ready }: { ready: boolean }) {
                 className="tap inline-flex items-center gap-2 rounded-full bg-muted px-6 text-base transition-colors hover:bg-foreground hover:text-background"
               >
                 <FileText className="size-4" aria-hidden />
-                Voir mon CV
+                {t(ui.seeCv)}
               </a>
             </div>
             <span className="label hidden sm:block" aria-hidden>
-              Défiler ↓
+              {t(ui.scroll)}
             </span>
           </div>
         </Enter>

@@ -22,10 +22,9 @@ export function Butterflies() {
     const dark = theme === "dark"
     const noel = isNoel()
     const stop = startButterflyDrift(canvas, null, {
-      // Noël : papillons rouges et dorés pailletés ; le reste de l'année, violets.
-      baseColor: noel ? (dark ? "#e01e37" : "#c1121f") : dark ? "#a78bfa" : "#7c4dff",
-      accentColor: noel ? "#ffd76a" : dark ? "#f0abfc" : "#e9c9ff",
-      glitter: noel ? 100 : 0,
+      // Noël : papillons givrés aux reflets dorés ; le reste de l'année, violets.
+      baseColor: noel ? (dark ? "#bfe6ff" : "#5aa9e6") : dark ? "#a78bfa" : "#7c4dff",
+      accentColor: noel ? (dark ? "#ffd76a" : "#f5b83d") : dark ? "#f0abfc" : "#e9c9ff",
       density: small ? 18 : 34,
       size: small ? 55 : 70,
       speed: 80,

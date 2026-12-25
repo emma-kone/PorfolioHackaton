@@ -5,6 +5,8 @@ import { MaskLine, Reveal } from "@/components/ui/reveal"
 import { SectionHead } from "@/components/ui/section-head"
 import { logos } from "@/lib/logos"
 import { cn } from "@/lib/utils"
+import { useLang } from "@/hooks/use-lang"
+import { ui } from "@/data/ui"
 import { processSteps as steps } from "@/data/process"
 
 /**
@@ -35,6 +37,7 @@ function smoothPath(p: [number, number][]) {
 }
 
 export function Process() {
+  const { t } = useLang()
   const reduced = useReducedMotion()
   const box = useRef<HTMLDivElement>(null)
   const stepEls = useRef<(HTMLLIElement | null)[]>([])
@@ -130,17 +133,17 @@ export function Process() {
   return (
     <section id="processus" className="py-24 md:py-36">
       <div className="wrap">
-        <SectionHead index="05" label="Processus" />
+        <SectionHead index="05" label={t(ui.process)} />
 
         <div className="mt-12 grid gap-6 lg:grid-cols-12">
           <h2 className="display text-[clamp(2.5rem,6vw,5.25rem)] lg:col-span-7">
-            <MaskLine>De l'idée</MaskLine>
+            <MaskLine>{t(ui.processTitle1)}</MaskLine>
             <MaskLine delay={0.1}>
-              <span className="text-accent">à l'écran.</span>
+              <span className="text-accent">{t(ui.processTitle2)}</span>
             </MaskLine>
           </h2>
           <Reveal delay={0.15} className="lg:col-span-4 lg:col-start-9 lg:self-end">
-            <p className="text-muted-foreground">Six étapes, dans l'ordre où je les vis. Fais défiler : le chemin se dessine avec toi.</p>
+            <p className="text-muted-foreground">{t(ui.processIntro)}</p>
           </Reveal>
         </div>
 
@@ -195,15 +198,15 @@ export function Process() {
                       on ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0",
                     )}
                   >
-                    <p className="label tabular-nums">Étape {String(i + 1).padStart(2, "0")}</p>
-                    <h3 className="display mt-2 text-4xl md:text-5xl">{s.title}</h3>
-                    <p className="mt-4 text-lg leading-relaxed text-muted-foreground">{s.text}</p>
+                    <p className="label tabular-nums">{t(ui.step)} {String(i + 1).padStart(2, "0")}</p>
+                    <h3 className="display mt-2 text-4xl md:text-5xl">{t(s.title)}</h3>
+                    <p className="mt-4 text-lg leading-relaxed text-muted-foreground">{t(s.text)}</p>
                     {s.tools && (
-                      <ul className={cn("mt-5 flex flex-wrap gap-2", left && "md:justify-end")} aria-label="Outils">
-                        {s.tools.map((t) => (
-                          <li key={t} className="group flex items-center gap-2 rounded-full bg-card py-1.5 pl-2 pr-3.5 text-sm">
-                            <Logo id={t} className="size-5" />
-                            {logos[t].name}
+                      <ul className={cn("mt-5 flex flex-wrap gap-2", left && "md:justify-end")} aria-label={t(ui.tools)}>
+                        {s.tools.map((tool) => (
+                          <li key={tool} className="group flex items-center gap-2 rounded-full bg-card py-1.5 pl-2 pr-3.5 text-sm">
+                            <Logo id={tool} className="size-5" />
+                            {logos[tool].name}
                           </li>
                         ))}
                       </ul>

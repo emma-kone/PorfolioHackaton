@@ -3,6 +3,8 @@ import { motion } from "framer-motion";
 import { AlertCircle, CheckCircle2 } from "lucide-react";
 import ArrowFillButton from "@/components/ui/arrow-fill-button";
 import { cn } from "@/lib/utils";
+import { useLang } from "@/hooks/use-lang";
+import { ui } from "@/data/ui";
 
 /**
  * Formulaire de contact branché sur EmailJS (https://www.emailjs.com), via son API REST.
@@ -43,6 +45,7 @@ const field =
   "w-full border-0 rounded-2xl border-0 bg-background/10 px-4 py-3 text-base text-background placeholder:text-background/45 focus:bg-background/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent";
 
 export function ContactForm() {
+  const { t } = useLang();
   const [status, setStatus] = useState<Status>("idle");
   const formRef = useRef<HTMLFormElement>(null);
   const submit = (e: MouseEvent<HTMLAnchorElement>) => {
@@ -101,16 +104,16 @@ export function ContactForm() {
         className="flex flex-col items-start gap-4 rounded-3xl bg-background/10 p-8 text-background"
       >
         <CheckCircle2 className="size-12 text-accent" aria-hidden />
-        <p className="display text-3xl">Message envoyé !</p>
+        <p className="display text-3xl">{t(ui.sentTitle)}</p>
         <p className="text-background/80">
-          Merci, j'ai bien reçu ton message. Je te réponds très vite, et un e-mail de confirmation vient de t'être envoyé.
+          {t(ui.sentText)}
         </p>
         <button
           type="button"
           onClick={() => setStatus("idle")}
           className="link-draw tap text-sm text-background/80"
         >
-          Envoyer un autre message
+          {t(ui.sendAnother)}
         </button>
       </motion.div>
     );
@@ -125,13 +128,13 @@ export function ContactForm() {
     >
       <div className="grid gap-6 sm:grid-cols-2">
         <label className="block">
-          <span className="label !text-background/60">Nom</span>
+          <span className="label !text-background/60">{t(ui.name)}</span>
           <input
             name="name"
             required
             autoComplete="name"
             className={field}
-            placeholder="Ton nom"
+            placeholder={t(ui.namePlaceholder)}
           />
         </label>
         <label className="block">
@@ -142,7 +145,7 @@ export function ContactForm() {
             required
             autoComplete="email"
             className={field}
-            placeholder="toi@exemple.com"
+            placeholder={t(ui.emailPlaceholder)}
           />
         </label>
       </div>
@@ -153,7 +156,7 @@ export function ContactForm() {
           required
           rows={4}
           className={cn(field, "resize-y")}
-          placeholder="Parle-moi de ton projet"
+          placeholder={t(ui.messagePlaceholder)}
         />
       </label>
       <input
@@ -167,7 +170,7 @@ export function ContactForm() {
 
       <div className="flex flex-wrap items-center gap-4">
         <ArrowFillButton
-          btnText={status === "sending" ? "Envoi…" : "Envoyer"}
+          btnText={t(status === "sending" ? ui.sending : ui.send)}
           href="#contact"
           role="button"
           aria-disabled={status === "sending"}
@@ -184,11 +187,11 @@ export function ContactForm() {
           aria-live="polite"
           className="text-sm text-background/80"
         >
-          {status === "sending" && "Envoi en cours…"}
+          {status === "sending" && t(ui.sendingStatus)}
           {status === "error" && (
             <span className="inline-flex items-center gap-2 text-rose-200">
               <AlertCircle className="size-4 shrink-0" aria-hidden />
-              L'envoi a échoué. Réessaie dans un instant.
+              {t(ui.sendError)}
             </span>
           )}
         </p>

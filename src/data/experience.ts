@@ -1,12 +1,14 @@
+import type { Text } from "@/hooks/use-lang"
+
 export type Experience = {
   id: string
   /** Année ou période. */
-  period: string
-  role: string
+  period: Text
+  role: Text
   company: string
   /** Nom complet de l'entreprise, affiché sous son sigle sur grand écran. */
   companyFull?: string
-  description?: string
+  description?: Text
   /** Position sur le parcours (0 = départ, 1 = arrivée). Par défaut : répartition automatique. */
   at?: number
   /** Côté du chemin où s'affiche le texte. Par défaut : sous le chemin. */
@@ -25,8 +27,8 @@ export const avatarSrc: string | undefined = undefined
 export const experiences: Experience[] = [
   {
     id: "ciacems",
-    period: "Stage · 10 mois",
-    role: "Développement web frontend",
+    period: { fr: "Stage · 10 mois", en: "Internship · 10 months" },
+    role: { fr: "Développement web frontend", en: "Frontend web development" },
     company: "CIACEMS",
     companyFull: "Cabinet d'Ingénierie Avancée et de Conception d'Environnements Multiservices Sécurisés",
   },

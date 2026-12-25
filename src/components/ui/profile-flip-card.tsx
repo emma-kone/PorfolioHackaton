@@ -5,6 +5,8 @@ import { UserCursorArea } from "@/components/ui/user-cursor"
 import { SocialIcon, brandColor } from "@/components/ui/social-icon"
 import { useMediaQuery } from "@/hooks/use-media-query"
 import type { Social } from "@/data/site"
+import { useLang } from "@/hooks/use-lang"
+import { ui } from "@/data/ui"
 
 /**
  * ProfileFlipCard — adapté du composant « Flip Gallery » (Originkit).
@@ -23,7 +25,8 @@ export interface ProfileFlipCardProps {
 
 const TILT = 7
 
-export function ProfileFlipCard({ photo, photoAlt, name, role, socials, cursorLabel = "Clique moi" }: ProfileFlipCardProps) {
+export function ProfileFlipCard({ photo, photoAlt, name, role, socials, cursorLabel }: ProfileFlipCardProps) {
+  const { t } = useLang()
   const reduced = useReducedMotion()
   const touch = useMediaQuery("(pointer: coarse)")
   const [flipped, setFlipped] = useState(false)
@@ -65,13 +68,13 @@ export function ProfileFlipCard({ photo, photoAlt, name, role, socials, cursorLa
           transition={{ duration: reduced ? 0 : 0.75, ease: [0.44, 0, 0.56, 1] }}
         >
           {/* RECTO */}
-          <UserCursorArea label={cursorLabel} disabled={flipped} className={face}>
+          <UserCursorArea label={cursorLabel ?? t(ui.clickMe)} disabled={flipped} className={face}>
             <button
               ref={frontBtn}
               type="button"
               onClick={() => flip(true)}
               inert={flipped}
-              aria-label={`${name}, ${role}. Retourner la carte pour voir mes liens.`}
+              aria-label={`${name}, ${role}. ${t(ui.flipToLinks)}`}
               className="group absolute inset-0 block h-full w-full cursor-[inherit] text-left"
             >
               <img src={photo} alt={photoAlt} draggable={false} className="h-full w-full object-cover object-[50%_28%]" />
@@ -95,8 +98,8 @@ export function ProfileFlipCard({ photo, photoAlt, name, role, socials, cursorLa
             className={`${face} flex flex-col bg-card text-card-foreground [transform:rotateY(180deg)]`}
           >
             <div className="flex items-baseline justify-between px-6 pt-6">
-              <h3 className="display text-2xl">Retrouve-moi</h3>
-              <span className="label">{socials.length} liens</span>
+              <h3 className="display text-2xl">{t(ui.findMe)}</h3>
+              <span className="label">{socials.length} {t(ui.links)}</span>
             </div>
             <ul className="mt-3 flex flex-1 flex-col justify-center gap-1 px-3">
               {socials.map((s) => {
@@ -139,7 +142,7 @@ export function ProfileFlipCard({ photo, photoAlt, name, role, socials, cursorLa
               className="tap m-5 mt-2 flex items-center justify-center gap-2 rounded-full bg-background text-sm transition-colors hover:bg-foreground hover:text-background"
             >
               <Undo2 className="size-4" aria-hidden />
-              Retourner la carte
+              {t(ui.flipBack)}
             </button>
           </div>
         </motion.div>

@@ -1,5 +1,8 @@
 import { siWhatsapp } from "simple-icons"
 import { luminance } from "@/lib/utils"
+import claudeLogo from "@lobehub/icons-static-svg/icons/claude-color.svg"
+import zaiLogo from "@lobehub/icons-static-svg/icons/zai.svg"
+import openaiLogo from "@lobehub/icons-static-svg/icons/openai.svg"
 
 /**
  * Registre central des logos. Règle : un logo garde sa forme, ses proportions et ses couleurs
@@ -7,7 +10,7 @@ import { luminance } from "@/lib/utils"
  * (noir ↔ blanc, `invertOnDark`) s'adaptent au mode sombre.
  *
  * Sources : Devicon (SVG officiels multicolores, via le paquet `devicon`) et Simple Icons
- * (Instagram et WhatsApp, absents de Devicon).
+ * (WhatsApp, absent de Devicon), et Lobe Icons (logos des IA, paquet `@lobehub/icons-static-svg`).
  */
 
 export type LogoCategory = "social" | "technology" | "software" | "tool"
@@ -28,7 +31,7 @@ type Common = {
 
 export type LogoDef = Common &
   (
-    | { source: "devicon"; file: string }
+    | { source: "devicon" | "lobe"; file: string }
     | { source: "path"; path: string; gradient?: { stops: [string, string][] } }
   )
 
@@ -73,6 +76,10 @@ export const logos = {
   canva: { id: "canva", name: "Canva", category: "software", color: "#00C4CC", href: "https://www.canva.com", source: "devicon", file: dev("canva") },
   cursor: { id: "cursor", name: "Cursor", category: "tool", color: "#1A1A1A", href: "https://cursor.com", invertOnDark: true, source: "devicon", file: dev("cursor") },
   antigravity: { id: "antigravity", name: "Antigravity", category: "tool", color: "#4285F4", href: "https://antigravity.google", source: "devicon", file: dev("antigravity") },
+
+  claude: { id: "claude", name: "Claude", category: "tool", color: "#D97757", href: "https://claude.ai", source: "lobe", file: claudeLogo },
+  glm: { id: "glm", name: "Z.ai (GLM)", category: "tool", color: "#000000", href: "https://z.ai", invertOnDark: true, source: "lobe", file: zaiLogo },
+  chatgpt: { id: "chatgpt", name: "ChatGPT", category: "tool", color: "#000000", href: "https://chatgpt.com", invertOnDark: true, source: "lobe", file: openaiLogo },
 } satisfies Record<string, LogoDef>
 
 export type LogoId = keyof typeof logos

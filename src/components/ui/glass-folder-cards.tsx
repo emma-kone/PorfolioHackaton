@@ -1,6 +1,8 @@
 "use client"
 
 import * as React from "react"
+import { useLang } from "@/hooks/use-lang"
+import { ui } from "@/data/ui"
 
 /**
  * Glass Folder Cards — a folder you can actually use, drawn as an object.
@@ -559,6 +561,7 @@ export default function GlassFolder({
   className,
   style,
 }: GlassFolderProps) {
+  const { t } = useLang()
   const uid = React.useId().replace(/:/g, "")
   const rootRef = React.useRef<HTMLDivElement>(null)
   const filesRef = React.useRef<HTMLDivElement>(null)
@@ -811,7 +814,7 @@ export default function GlassFolder({
               aria-expanded={onActivate ? undefined : open}
               aria-label={
                 onActivate
-                  ? label + ", " + count + (count === 1 ? " item" : " items")
+                  ? label + ", " + metaLine
                   : (open ? "Close " : "Open ") + label + ", " + count + (count === 1 ? " item" : " items")
               }
               onClick={
@@ -833,7 +836,7 @@ export default function GlassFolder({
           </div>
 
           {/* the contents: after the glass in tab order, beneath it on screen */}
-          <div ref={filesRef} className="gf-files" role="list" aria-label={label + " contents"}>
+          <div ref={filesRef} className="gf-files" role="list" aria-label={t(ui.folderContents) + " " + label}>
             {visible.map((file, v) => {
               const id = ids.current[start + v]
               const slot = fanSlot(v, visible.length)

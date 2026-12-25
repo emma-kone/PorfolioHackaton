@@ -10,8 +10,6 @@ export type ButterflyOptions = Partial<{
   blur: number
   hover: number
   reach: number
-  /** Paillettes dorées scintillantes sur les ailes, 0 à 100 (défaut 0). */
-  glitter: number
   vignette: number
 }>
 

@@ -5,9 +5,12 @@ import { ArrowUpRight, X } from "lucide-react"
 import ArrowFillButton from "@/components/ui/arrow-fill-button"
 import { SocialIcon } from "@/components/ui/social-icon"
 import type { Project } from "@/data/projects"
+import { useLang } from "@/hooks/use-lang"
+import { ui } from "@/data/ui"
 
 /** Fiche détaillée d'un projet : tiroir plein écran sur mobile, grande feuille sur desktop. */
 export function ProjectDetail({ project, category, onClose }: { project: Project; category: string; onClose: () => void }) {
+  const { t } = useLang()
   const reduced = useReducedMotion()
   const panel = useRef<HTMLDivElement>(null)
   const closeBtn = useRef<HTMLButtonElement>(null)
@@ -67,7 +70,7 @@ export function ProjectDetail({ project, category, onClose }: { project: Project
       >
         <div className="sticky top-0 z-10 flex items-center justify-between bg-background/95 px-5 py-3 backdrop-blur-sm md:px-10">
           <span className="label">
-            {category} · {project.kind}
+            {category} · {t(project.kind)}
           </span>
           <button
             ref={closeBtn}
@@ -75,7 +78,7 @@ export function ProjectDetail({ project, category, onClose }: { project: Project
             onClick={onClose}
             className="tap flex items-center gap-2 rounded-full bg-muted px-5 text-sm transition-colors hover:bg-foreground hover:text-background"
           >
-            Fermer <X className="size-4" aria-hidden />
+            {t(ui.close)} <X className="size-4" aria-hidden />
           </button>
         </div>
 
@@ -84,31 +87,31 @@ export function ProjectDetail({ project, category, onClose }: { project: Project
             {project.status && (
               <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-accent px-3 py-1 text-xs text-accent">
                 <span className="size-1.5 rounded-full bg-accent" aria-hidden />
-                {project.status}
+                {t(project.status)}
               </p>
             )}
             <h3 id="project-title" className="display text-[clamp(2.25rem,4.5vw,4rem)]">
-              {project.title}
+              {t(project.title)}
             </h3>
 
             <dl className="mt-10 space-y-2 text-sm">
               <div className="grid grid-cols-[6.5rem_1fr] gap-4 rounded-2xl bg-card px-4 py-3">
-                <dt className="label pt-0.5">Rôle</dt>
-                <dd>{project.role}</dd>
+                <dt className="label pt-0.5">{t(ui.role)}</dt>
+                <dd>{t(project.role)}</dd>
               </div>
               <div className="grid grid-cols-[6.5rem_1fr] gap-4 rounded-2xl bg-card px-4 py-3">
-                <dt className="label pt-0.5">Technologies</dt>
+                <dt className="label pt-0.5">{t(ui.technologies)}</dt>
                 <dd className="flex flex-wrap gap-1.5">
-                  {project.tech.map((t) => (
-                    <span key={t} className="rounded-full bg-background px-3 py-1 text-xs">
-                      {t}
+                  {project.tech.map(t).map((name) => (
+                    <span key={name} className="rounded-full bg-background px-3 py-1 text-xs">
+                      {name}
                     </span>
                   ))}
                 </dd>
               </div>
               {project.year && (
                 <div className="grid grid-cols-[6.5rem_1fr] gap-4 rounded-2xl bg-card px-4 py-3">
-                  <dt className="label pt-0.5">Année</dt>
+                  <dt className="label pt-0.5">{t(ui.year)}</dt>
                   <dd>{project.year}</dd>
                 </div>
               )}
@@ -117,7 +120,7 @@ export function ProjectDetail({ project, category, onClose }: { project: Project
             <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
               {project.url && (
                 <ArrowFillButton
-                  btnText={project.urlLabel ?? "Voir le projet"}
+                  btnText={t(project.urlLabel ?? ui.seeProject)}
                   href={project.url}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -136,7 +139,7 @@ export function ProjectDetail({ project, category, onClose }: { project: Project
                   rel="noopener noreferrer"
                   className="group link-draw tap inline-flex items-center gap-2"
                 >
-                  <SocialIcon brand="github" className="size-4" /> Code sur GitHub <ArrowUpRight className="size-4" aria-hidden />
+                  <SocialIcon brand="github" className="size-4" /> {t(ui.codeOnGithub)} <ArrowUpRight className="size-4" aria-hidden />
                 </a>
               )}
             </div>
@@ -144,22 +147,22 @@ export function ProjectDetail({ project, category, onClose }: { project: Project
 
           <div className="space-y-12">
             <section>
-              <h4 className="label mb-3">Le projet</h4>
-              <p className="text-lg leading-relaxed">{project.summary}</p>
+              <h4 className="label mb-3">{t(ui.theProject)}</h4>
+              <p className="text-lg leading-relaxed">{t(project.summary)}</p>
             </section>
             <section>
-              <h4 className="label mb-3">Problématique & objectif</h4>
-              <p className="text-lg leading-relaxed text-muted-foreground">{project.objective}</p>
+              <h4 className="label mb-3">{t(ui.objective)}</h4>
+              <p className="text-lg leading-relaxed text-muted-foreground">{t(project.objective)}</p>
             </section>
             <section>
-              <h4 className="label mb-3">Captures d'écran</h4>
+              <h4 className="label mb-3">{t(ui.screenshots)}</h4>
               <div className={project.screenshots.length > 1 || project.screenshots.length === 0 ? "grid gap-4 sm:grid-cols-2" : "grid gap-4"}>
                 {project.screenshots.length > 0
                   ? project.screenshots.map((src, i) => (
                       <img
                         key={src}
                         src={src}
-                        alt={`${project.title}, capture ${i + 1}`}
+                        alt={`${t(project.title)}, ${t(ui.screenshot)} ${i + 1}`}
                         loading="lazy"
                         className="w-full rounded-2xl object-cover"
                       />
@@ -169,7 +172,7 @@ export function ProjectDetail({ project, category, onClose }: { project: Project
                         key={n}
                         className="flex aspect-[16/10] items-center justify-center rounded-2xl bg-card px-4 text-center text-sm text-muted-foreground"
                       >
-                        Capture {n} à ajouter
+                        {t(ui.screenshotMissing)} ({n})
                       </div>
                     ))}
               </div>

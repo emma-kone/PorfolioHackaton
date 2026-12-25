@@ -4,6 +4,8 @@ import { GESTURE_END, LogoGesture, type GestureHandle } from "@/components/ui/lo
 import ParticleTether from "@/components/ui/particle-tether"
 import { useMediaQuery } from "@/hooks/use-media-query"
 import { site } from "@/data/site"
+import { useLang } from "@/hooks/use-lang"
+import { ui } from "@/data/ui"
 import { isNoel, newYear } from "@/lib/noel"
 
 /** Durée du geste qui trace le logo (s). */
@@ -30,6 +32,7 @@ function realLoad(photoDone: boolean): number {
  * chargement réel est terminé (avec un délai maximum), jamais avant.
  */
 export function Preloader({ onComplete }: { onComplete: () => void }) {
+  const { t } = useLang()
   const reduced = useReducedMotion()
   const small = useMediaQuery("(max-width: 640px)")
   const short = useMediaQuery("(max-height: 760px)")
@@ -84,7 +87,7 @@ export function Preloader({ onComplete }: { onComplete: () => void }) {
   return (
     <motion.div
       role="status"
-      aria-label="Chargement du portfolio"
+      aria-label={t(ui.loading)}
       className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-background"
       exit={{ y: "-100%" }}
       transition={{ duration: reduced ? 0.01 : 0.95, ease: [0.76, 0, 0.24, 1] }}
@@ -101,7 +104,7 @@ export function Preloader({ onComplete }: { onComplete: () => void }) {
       {isNoel() && (
         <p className="label mt-6 text-center">
           <span aria-hidden className="text-[#ffd76a]">✦ </span>
-          Joyeuses fêtes · bonne année {newYear()}
+          {t(ui.seasonGreetings)} {newYear()}
           <span aria-hidden className="text-[#ffd76a]"> ✦</span>
         </p>
       )}

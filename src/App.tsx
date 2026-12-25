@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useState } from "react"
-import { NoelBanner, NoelGarland, NoelSparkles, NoelTrail } from "@/components/ui/noel"
+import { NoelSparkles, NoelTrail } from "@/components/ui/noel"
+import { NoelCard } from "@/components/ui/noel-card"
+import { Garland } from "@/components/ui/noel-garland"
+import { NoelSnow } from "@/components/ui/noel-snow"
 import { isNoel } from "@/lib/noel"
 import { AnimatePresence } from "framer-motion"
 import { Butterflies } from "@/components/ui/butterflies"
@@ -16,10 +19,19 @@ import { Process } from "@/components/sections/process"
 import { Projects } from "@/components/sections/projects"
 import { Skills } from "@/components/sections/skills"
 import { useSmoothScroll } from "@/hooks/use-smooth-scroll"
+import { useLang } from "@/hooks/use-lang"
+import { ui } from "@/data/ui"
 
 export default function App() {
   useSmoothScroll()
   const noel = isNoel()
+  const { t } = useLang()
+
+  // Titre de l'onglet et description suivent la langue choisie.
+  useEffect(() => {
+    document.title = t(ui.metaTitle)
+    document.querySelector('meta[name="description"]')?.setAttribute("content", t(ui.metaDescription))
+  }, [t])
 
   // Chaque actualisation repart du début : préchargement, puis haut de page.
   useEffect(() => {
@@ -49,15 +61,16 @@ export default function App() {
         href="#contenu"
         className="sr-only z-[110] rounded-full bg-foreground px-4 py-2 text-background focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
       >
-        Aller au contenu
+        {t(ui.skipToContent)}
       </a>
       {loaded && <Butterflies />}
       {loaded && noel && (
         <>
           <NoelSparkles />
-          <NoelGarland />
+          <NoelSnow />
+          <Garland variant="lights" className="fixed inset-x-0 -top-2 z-[55] text-foreground" swag={190} sag={8} />
           <NoelTrail />
-          <NoelBanner />
+          <NoelCard />
         </>
       )}
       {loaded && <Scrollbar />}

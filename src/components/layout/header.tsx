@@ -8,12 +8,18 @@ import { SunMoonThemeToggle } from "@/components/ui/sun-moon-theme-toggle"
 import { useActiveSection } from "@/hooks/use-active-section"
 import { nav, site } from "@/data/site"
 import { cn } from "@/lib/utils"
+import { useLang } from "@/hooks/use-lang"
+import { ui } from "@/data/ui"
+import { useTheme } from "@/hooks/use-theme"
+import { LanguageToggle } from "@/components/ui/language-toggle"
 
 const ids = nav.map((n) => n.id)
 
 export function Header() {
   const active = useActiveSection(ids)
   const reduced = useReducedMotion()
+  const theme = useTheme()
+  const { t } = useLang()
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
 
@@ -42,18 +48,18 @@ export function Header() {
       <header className="fixed inset-x-0 top-3 z-50 px-3 sm:px-6">
         <div
           className={cn(
-            "mx-auto flex h-14 max-w-[1100px] items-center justify-between gap-4 rounded-full pl-5 pr-2 transition-[background-color,box-shadow] duration-500",
+            "mx-auto flex h-14 max-w-[1100px] items-center justify-between gap-2 rounded-full sm:gap-4 pl-5 pr-2 transition-[background-color,box-shadow] duration-500",
             scrolled || open ? "bg-background/80 shadow-[0_8px_30px_-12px_rgb(0_0_0/0.25)] backdrop-blur-md" : "bg-transparent",
           )}
         >
-          <a href="#accueil" onClick={() => setOpen(false)} className="flex items-center gap-2.5" aria-label={`${site.name} — retour à l'accueil`}>
+          <a href="#accueil" onClick={() => setOpen(false)} className="flex items-center gap-2.5" aria-label={`${site.name} — ${t(ui.backHome)}`}>
             <span className="relative inline-block">
               <BrandLogo className="h-9 w-auto text-foreground" />
               {isNoel() && <SantaHat className="pointer-events-none absolute -left-2 -top-[17px] w-[34px] -rotate-[14deg]" />}
             </span>
           </a>
 
-          <nav aria-label="Navigation principale" className="hidden lg:block">
+          <nav aria-label={t(ui.mainNav)} className="hidden lg:block">
             <ul className="flex items-center gap-1">
               {nav.map((n) => {
                 const current = active === n.id
@@ -72,7 +78,7 @@ export function Header() {
                         />
                       )}
                       <span className={cn("relative transition-colors", current ? "text-foreground" : "text-muted-foreground hover:text-foreground")}>
-                        {n.label}
+                        {t(n.label)}
                       </span>
                     </a>
                   </li>
@@ -82,13 +88,14 @@ export function Header() {
           </nav>
 
           <div className="flex items-center gap-2">
-            <SunMoonThemeToggle storageKey="manou-theme" size={40} />
+            <LanguageToggle />
+            <SunMoonThemeToggle storageKey="manou-theme" size={40} aria-label={t(theme === "dark" ? ui.toLight : ui.toDark)} />
             <button
               type="button"
               className="tap flex items-center justify-center rounded-full bg-muted lg:hidden"
               aria-expanded={open}
               aria-controls="menu-mobile"
-              aria-label={open ? "Fermer le menu" : "Ouvrir le menu"}
+              aria-label={t(open ? ui.closeMenu : ui.openMenu)}
               onClick={() => setOpen((o) => !o)}
             >
               {open ? <X className="size-5" /> : <Menu className="size-5" />}
@@ -107,7 +114,7 @@ export function Header() {
             exit={{ clipPath: "inset(0 0 100% 0)" }}
             transition={{ duration: reduced ? 0 : 0.6, ease: [0.76, 0, 0.24, 1] }}
           >
-            <nav aria-label="Navigation mobile">
+            <nav aria-label={t(ui.mobileNav)}>
               <ul className="space-y-1">
                 {nav.map((n, i) => (
                   <motion.li
@@ -123,13 +130,13 @@ export function Header() {
                       className="flex min-h-16 items-baseline gap-4 py-3"
                     >
                       <span className="label tabular-nums">{String(i).padStart(2, "0")}</span>
-                      <span className={cn("display text-4xl", active === n.id && "text-accent")}>{n.label}</span>
+                      <span className={cn("display text-4xl", active === n.id && "text-accent")}>{t(n.label)}</span>
                     </a>
                   </motion.li>
                 ))}
               </ul>
             </nav>
-            <p className="label mt-8">{site.role}</p>
+            <p className="label mt-8">{t(site.role)}</p>
           </motion.div>
         )}
       </AnimatePresence>

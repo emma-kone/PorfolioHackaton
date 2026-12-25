@@ -2,6 +2,8 @@
 
 import * as React from "react"
 import gsap from "gsap"
+import { useLang } from "@/hooks/use-lang"
+import { ui } from "@/data/ui"
 
 /*
  * Tumble Deck Showcase — a stack of website screenshots standing on edge, one
@@ -109,6 +111,7 @@ export default function TumbleDeckShowcase({
   ariaLabel = "Website showcase",
   onIndexChange,
 }: TumbleDeckShowcaseProps) {
+  const { t } = useLang()
   const rootRef = React.useRef<HTMLDivElement>(null)
   const sceneRef = React.useRef<HTMLDivElement>(null)
   const cardRefs = React.useRef<(HTMLDivElement | null)[]>([])
@@ -367,7 +370,7 @@ export default function TumbleDeckShowcase({
         ))}
       </div>
       <span className="sr-only" aria-live="polite">
-        {n} pages. Scroll, drag, click or press the arrow keys to flip through them.
+        {n} {t(n > 1 ? ui.projects : ui.project)}. {t(ui.deckHelp)}
       </span>
     </div>
   )

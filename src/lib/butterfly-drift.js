@@ -79,8 +79,6 @@ precision mediump float;
 
 uniform vec3 uBase;
 uniform vec3 uAccent;
-uniform float uTime;
-uniform float uGlitter;
 
 varying vec2  v_local;
 varying float v_fold;
@@ -195,15 +193,6 @@ void main() {
     col *= 1.0 + 0.12 * p.x;
     // Folded wings are edge-on to the light.
     col *= mix(0.72, 1.0, fold);
-
-    // Glitter: tiny gold flecks on the wings that twinkle at their own pace.
-    if (uGlitter > 0.0) {
-        vec2 cell = floor((p + v_seed * 7.0) * 30.0);
-        float h = hash11(cell.x * 1.7 + cell.y * 31.3 + v_seed * 13.0);
-        float tw = 0.5 + 0.5 * sin(uTime * 3.2 + h * 60.0);
-        float g = step(0.86, h) * tw * wingA * (1.0 - bodyA) * uGlitter;
-        col = mix(col, vec3(1.0, 0.94, 0.72), g * 0.9) + vec3(1.0, 0.82, 0.35) * g * 0.3;
-    }
 
     col = mix(col, bodyInk, bodyA);
     col = mix(col, bodyInk, antA * 0.9);
@@ -372,7 +361,6 @@ export function startButterflyDrift(canvas, keepEl, opts) {
         blur: clampN(num(CFG.blur, 100), 0, 300) / 100,
         hover: clampN(num(CFG.hover, 100), 0, 200) / 100,
         reach: clampN(num(CFG.reach, 30), 0, 100) / 100,
-        glitter: clampN(num(CFG.glitter, 0), 0, 100) / 100,
     }
 
     var sw = makeSwarm()
@@ -564,8 +552,6 @@ export function startButterflyDrift(canvas, keepEl, opts) {
         gl.uniform1f(u("uPxUnit"), bh)
         gl.uniform3f(u("uBase"), base[0], base[1], base[2])
         gl.uniform3f(u("uAccent"), accent[0], accent[1], accent[2])
-        gl.uniform1f(u("uTime"), clock)
-        gl.uniform1f(u("uGlitter"), v.glitter)
 
         gl.bufferSubData(gl.ARRAY_BUFFER, 0, data.subarray(0, o))
         gl.clear(gl.COLOR_BUFFER_BIT)

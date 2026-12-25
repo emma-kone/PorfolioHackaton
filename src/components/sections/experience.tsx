@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   motion,
   useMotionValueEvent,
@@ -12,9 +12,12 @@ import { Reveal } from "@/components/ui/reveal";
 import { SectionHead } from "@/components/ui/section-head";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { cn } from "@/lib/utils";
+import { useLang, type Text } from "@/hooks/use-lang";
+import { ui } from "@/data/ui";
 import { roadDesktop, roadMobile, slotAt } from "@/lib/road-paths";
 import { avatarSrc, experiences as items } from "@/data/experience";
 import { certifications, diplomas, ongoingCourses } from "@/data/education";
+import { Garland } from "@/components/ui/noel-garland";
 import { CertificateJournal } from "@/components/ui/certificate-journal";
 import { CertificateViewer } from "@/components/ui/certificate-viewer";
 
@@ -113,21 +116,23 @@ function Avatar({ size }: { size: number }) {
 }
 
 /** Carnet : les certificats obtenus, puis les formations en cours (mention « En cours »). */
-const journalItems = [
-  ...certifications.map((c) => ({ ...c })),
+const journalItems = (t: (text: Text) => string) => [
+  ...certifications.map((c) => ({ ...c, title: t(c.title), period: t(c.period) })),
   ...ongoingCourses.map((c) => ({
     id: c.id,
     title: c.title,
-    period: "En cours",
+    period: t(ui.ongoing),
     issuer: c.provider,
     image: c.image,
     href: c.href,
-    hrefLabel: "Ouvrir la formation",
+    hrefLabel: t(ui.openCourse),
     ongoing: true,
   })),
 ];
 
 export function Experience() {
+  const { t } = useLang();
+  const certificates = useMemo(() => journalItems(t), [t]);
   const reduced = useReducedMotion();
   const mobile = useMediaQuery("(max-width: 767px)");
   const cfg = mobile ? roadMobile : roadDesktop;
@@ -259,9 +264,9 @@ export function Experience() {
   return (
     <>
       <div id="parcours" className="wrap pb-12 pt-24 md:pt-36">
-        <SectionHead index="02" label="Parcours" />
+        <SectionHead index="02" label={t(ui.journey)} />
         <h2 className="display mt-4 text-[clamp(2rem,4.5vw,3.75rem)]">
-          Mon <span className="text-accent">parcours.</span>
+          {t(ui.my)} <span className="text-accent">{t(ui.journeyTitle)}</span>
         </h2>
 
         <div
@@ -270,10 +275,10 @@ export function Experience() {
           style={formDist > 0 ? { height: formInner + formDist } : undefined}
         >
           <div ref={formInnerRef} className="sticky top-24 overflow-hidden pb-2">
-            <p className="label">Formation</p>
+            <p className="label">{t(ui.education)}</p>
             <motion.ol
               ref={formTrack}
-              aria-label="Formations"
+              aria-label={t(ui.educationList)}
               style={{ x: formX }}
               className="mt-4 flex w-max list-none gap-4"
             >
@@ -282,8 +287,8 @@ export function Experience() {
                   <Reveal delay={i * 0.08} className="flex h-full flex-col rounded-[1.5rem] bg-card p-6 md:p-8">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <p className="label flex items-center gap-2 !text-accent tabular-nums">
-                        {d.period}
-                        {d.current && <span className="size-1.5 animate-pulse rounded-full bg-accent" aria-label="En cours" />}
+                        {t(d.period)}
+                        {d.current && <span className="size-1.5 animate-pulse rounded-full bg-accent" aria-label={t(ui.ongoing)} />}
                       </p>
                       {d.school && (
                         <p className="inline-flex items-center gap-2 rounded-full bg-accent px-3.5 py-1.5 text-sm font-semibold tracking-wide text-accent-foreground">
@@ -292,8 +297,8 @@ export function Experience() {
                         </p>
                       )}
                     </div>
-                    <p className="display mt-4 text-xl !leading-snug sm:text-2xl">{d.title}</p>
-                    <p className="mt-1 text-sm font-medium">{d.short}</p>
+                    <p className="display mt-4 text-xl !leading-snug sm:text-2xl">{t(d.title)}</p>
+                    <p className="mt-1 text-sm font-medium">{t(d.short)}</p>
                     {(d.schoolFull || d.place) && (
                       <div className="mt-auto border-t border-border pt-4 text-sm">
                         {d.schoolFull && <p className="font-medium">{d.schoolFull}</p>}
@@ -309,21 +314,23 @@ export function Experience() {
 
         <div className="mt-14">
           <p className="label">Certifications</p>
-          {journalItems.length ? (
+          {certificates.length ? (
             <>
-              <CertificateJournal
-                className="mt-4"
-                height="clamp(26rem, 62vw, 40rem)"
-                items={journalItems}
-                index={certIndex}
-                onIndexChange={setCertIndex}
-                onOpen={(i) => {
-                  setCertIndex(i);
-                  setCertOpen(true);
-                }}
-              />
+              <div className="relative mt-4">
+                <CertificateJournal
+                  height="clamp(26rem, 62vw, 40rem)"
+                  items={certificates}
+                  index={certIndex}
+                  onIndexChange={setCertIndex}
+                  onOpen={(i) => {
+                    setCertIndex(i);
+                    setCertOpen(true);
+                  }}
+                />
+                <Garland variant="lights" className="inset-x-0 top-0 text-foreground" swag={240} sag={20} />
+              </div>
               <CertificateViewer
-                items={journalItems}
+                items={certificates}
                 index={certIndex}
                 open={certOpen}
                 onIndexChange={setCertIndex}
@@ -332,7 +339,7 @@ export function Experience() {
             </>
           ) : (
             <p className="mt-4 rounded-[1.5rem] border border-dashed border-border p-6 text-sm text-muted-foreground">
-              Mes premières certifications arrivent bientôt.
+              {t(ui.noCertificates)}
             </p>
           )}
         </div>
@@ -341,7 +348,7 @@ export function Experience() {
       <section
         id="experience"
         ref={outer}
-        aria-label="Expérience"
+        aria-label={t(ui.experience)}
         style={reduced ? undefined : { height: mobile ? "260svh" : "320svh" }}
       >
         <div
@@ -351,9 +358,9 @@ export function Experience() {
           )}
         >
           <div className="wrap w-full">
-            <SectionHead index="03" label="Expérience" />
+            <SectionHead index="03" label={t(ui.experience)} />
             <h2 className="display mt-4 text-[clamp(2rem,4.5vw,3.75rem)]">
-              Mon <span className="text-accent">expérience.</span>
+              {t(ui.my)} <span className="text-accent">{t(ui.experienceTitle)}</span>
             </h2>
           </div>
           <div
@@ -452,15 +459,15 @@ export function Experience() {
                               beside ? "justify-start" : "justify-center",
                             )}
                           >
-                            {it.period}
+                            {t(it.period)}
                             {it.demo && (
                               <span className="rounded-full bg-muted px-2 py-0.5 text-[0.6rem] tracking-wider text-muted-foreground">
-                                Exemple
+                                {t(ui.example)}
                               </span>
                             )}
                           </p>
                           <p className="display mt-1 text-lg !leading-tight sm:text-xl">
-                            {it.role}
+                            {t(it.role)}
                           </p>
                           <p className="mt-0.5 text-sm font-medium">
                             {it.companyFull ? (
@@ -481,7 +488,7 @@ export function Experience() {
                           )}
                           {it.description && scale >= 0.95 && (
                             <p className="mt-1.5 text-sm leading-snug text-muted-foreground">
-                              {it.description}
+                              {t(it.description)}
                             </p>
                           )}
                         </li>

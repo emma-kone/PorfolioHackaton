@@ -10,6 +10,9 @@ import airCiSite from "@/assets/images/projects/air-ci-site.png"
 import ovation from "@/assets/images/projects/ovation.png"
 import nicolasKone from "@/assets/images/projects/nicolas-kone.webp"
 import valentin from "@/assets/images/projects/valentin.webp"
+import gagsAccueil from "@/assets/images/projects/gags-accueil.webp"
+import gagsPardon from "@/assets/images/projects/gags-pardon.webp"
+import gagsArgent from "@/assets/images/projects/gags-argent.webp"
 import type { ArtPreset } from "@/components/ui/glass-folder-cards"
 import type { Text } from "@/hooks/use-lang"
 
@@ -250,6 +253,25 @@ export const categories: ProjectCategory[] = [
         screenshots: [valentin],
         url: "/gags/valentin/index.html",
         urlLabel: { fr: "Lancer le gag", en: "Play the gag" },
+      },
+      {
+        id: "dossier-des-gags",
+        title: { fr: "Le dossier des gags", en: "The Gag Folder" },
+        kind: { fr: "Gags à envoyer par lien", en: "Gags to send by link" },
+        status: { fr: "Réalisé avec l'IA", en: "Made with AI" },
+        summary: {
+          fr: "Oups, le fantôme, s'excuse à ta place. Fauché, la tirelire, réclame ton argent sans te fâcher. À chaque « Non », la mascotte réagit avec une réplique écrite par une IA à partir de ton histoire.",
+          en: "Oups, the ghost, apologizes for you. Fauché, the piggy bank, asks for your money back without any drama. With every “No”, the mascot reacts with a line written by an AI from your own story.",
+        },
+        objective: {
+          fr: "Dire avec humour ce qu'on n'ose pas dire. On envoie un lien, sans créer de compte, et on reçoit une notification quand la personne répond. Le site s'installe aussi comme une appli.",
+          en: "Say with humor what is hard to say. You send a link, with no account needed, and get a notification when the person replies. The site can also be installed as an app. It is in French.",
+        },
+        role: WEB_ROLE,
+        tech: ["React", "TypeScript", "Rive", "Supabase", "Gemini"],
+        screenshots: [gagsAccueil, gagsPardon, gagsArgent],
+        url: "https://gags-liart.vercel.app/",
+        urlLabel: { fr: "Ouvrir les gags", en: "Open the gags" },
       },
     ],
   },

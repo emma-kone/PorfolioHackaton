@@ -1,16 +1,19 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { createPortal } from "react-dom"
-import { motion, useReducedMotion } from "framer-motion"
-import { ArrowUpRight, X } from "lucide-react"
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
+import { ArrowUpRight, ChevronDown, X } from "lucide-react"
 import TumbleDeckShowcase, { type TumbleCard } from "@/components/ui/tumble-deck-showcase"
 import type { Project, ProjectCategory } from "@/data/projects"
 import { useLang } from "@/hooks/use-lang"
+import { useMediaQuery } from "@/hooks/use-media-query"
 import { ui } from "@/data/ui"
 
 /**
  * Page d'un dossier : tous ses projets en pile qui bascule (TumbleDeckShowcase).
- * Molette, glisser, clic ou flèches font défiler ; le projet du premier plan est
- * nommé en bas, avec un bouton vers sa fiche détaillée.
+ * Molette, glisser ou flèches font défiler ; le projet du premier plan est
+ * nommé en bas. Au survol de sa carte (toujours visible au tactile), un bouton
+ * « Découvrir » invite à ouvrir sa fiche ; toute la carte est cliquable. Un indice de défilement reste sous la pile
+ * jusqu'au premier changement de projet.
  * `covered` = une fiche est ouverte par-dessus : Échap et Tab lui reviennent.
  */
 export function FolderShowcase({
@@ -29,6 +32,8 @@ export function FolderShowcase({
   const panel = useRef<HTMLDivElement>(null)
   const closeBtn = useRef<HTMLButtonElement>(null)
   const [index, setIndex] = useState(0)
+  const [browsed, setBrowsed] = useState(false)
+  const touch = useMediaQuery("(hover: none)")
 
   const cards = useMemo<TumbleCard[]>(
     () =>
@@ -126,8 +131,58 @@ export function FolderShowcase({
             depth={Math.min(5, Math.max(1, total - 1))}
             background="transparent"
             ariaLabel={`${t(ui.folderContents)} ${t(category.label)}`}
-            onIndexChange={setIndex}
+            onIndexChange={(i) => {
+              setIndex(i)
+              if (i > 0) setBrowsed(true)
+            }}
+            onFrontClick={() => onOpenProject(project)}
+            frontOverlay={
+              <>
+                <div
+                  className="absolute inset-0 bg-black/50 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-has-focus-visible:opacity-100"
+                  aria-hidden
+                />
+                <button
+                  type="button"
+                  aria-label={`${t(ui.discover)} ${t(project.title)}`}
+                  className="tap absolute left-1/2 top-1/2 inline-flex -translate-1/2 items-center gap-2 rounded-full bg-[#f4efe6] px-6 font-medium text-[#14120f] opacity-0 shadow-lg transition duration-300 hover:bg-accent hover:text-accent-foreground focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100"
+                >
+                  {t(ui.discover)} <ArrowUpRight className="size-4" aria-hidden />
+                </button>
+              </>
+            }
           />
+          <AnimatePresence>
+            {total > 1 && !browsed && (
+              <motion.div
+                className="pointer-events-none absolute inset-x-0 bottom-2 flex justify-center px-5"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1, transition: { delay: reduced ? 0 : 0.8 } }}
+                exit={{ opacity: 0 }}
+                aria-hidden
+              >
+                <span className="flex items-center gap-3 rounded-full border border-border bg-background px-4 py-2 text-sm">
+                  {touch ? (
+                    <motion.span
+                      animate={reduced ? undefined : { y: [3, -3, 3] }}
+                      transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
+                    >
+                      <ChevronDown className="size-4 rotate-180 text-accent" />
+                    </motion.span>
+                  ) : (
+                    <span className="flex h-6 w-4 justify-center rounded-full border-[1.5px] border-foreground pt-1">
+                      <motion.span
+                        className="h-1.5 w-0.5 rounded-full bg-accent"
+                        animate={reduced ? undefined : { y: [0, 7, 0], opacity: [1, 0.2, 1] }}
+                        transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
+                      />
+                    </span>
+                  )}
+                  {t(touch ? ui.swipeCue : ui.scrollCue)}
+                </span>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
 
         <div className="flex flex-col gap-4 border-t border-border px-5 py-4 sm:flex-row sm:items-center sm:justify-between md:px-10">
@@ -137,18 +192,7 @@ export function FolderShowcase({
             </p>
             <p className="display mt-1 text-2xl">{t(project.title)}</p>
           </div>
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-            {total > 1 && (
-              <p className="text-sm text-muted-foreground">{t(ui.deckHint)}</p>
-            )}
-            <button
-              type="button"
-              onClick={() => onOpenProject(project)}
-              className="tap inline-flex items-center gap-2 rounded-full bg-foreground px-5 text-sm text-background transition-colors hover:bg-accent hover:text-accent-foreground"
-            >
-              {t(ui.seeDetails)} <ArrowUpRight className="size-4" aria-hidden />
-            </button>
-          </div>
+          {total > 1 && <p className="text-sm text-muted-foreground">{t(ui.deckHint)}</p>}
         </div>
       </motion.div>
     </div>,

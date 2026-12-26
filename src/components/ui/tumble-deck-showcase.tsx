@@ -22,6 +22,7 @@ import { ui } from "@/data/ui"
  * Portfolio adaptations: colours fall back to the site's own tokens
  * (--background, --foreground, --accent) and `onIndexChange` reports which
  * image is at the front, so the page can name the project and open its sheet.
+ * `frontOverlay` is laid over the front card and hides while the deck moves.
  */
 
 export type TumbleCard = {
@@ -45,6 +46,10 @@ export type TumbleDeckShowcaseProps = {
   ariaLabel?: string
   /** Called with the index (in `cards`) of the card standing at the front. */
   onIndexChange?: (index: number) => void
+  /** Laid over the front card, inside a `group` box (use group-hover to reveal). */
+  frontOverlay?: React.ReactNode
+  /** Click anywhere on the front card, its overlay's button included. */
+  onFrontClick?: () => void
 }
 
 // #region pose
@@ -110,6 +115,8 @@ export default function TumbleDeckShowcase({
   style,
   ariaLabel = "Website showcase",
   onIndexChange,
+  frontOverlay,
+  onFrontClick,
 }: TumbleDeckShowcaseProps) {
   const { t } = useLang()
   const rootRef = React.useRef<HTMLDivElement>(null)
@@ -150,6 +157,7 @@ export default function TumbleDeckShowcase({
       const shade = p.flat ? 0.06 : (-p.angle / 90) * 0.06
       el.style.setProperty("--td-shade", String(shade))
     })
+    rootRef.current?.toggleAttribute("data-moving", Math.abs(pos - Math.round(pos)) > 0.02)
     if (n) {
       const front = wrap(Math.round(pos), n)
       if (front !== lastIndex.current) {
@@ -300,6 +308,8 @@ export default function TumbleDeckShowcase({
   }, [n, scrollPerCard, paint])
 
   const onKey = (e: React.KeyboardEvent) => {
+    // Enter and Space belong to the overlay's own button when it has focus.
+    if (e.target !== e.currentTarget && (e.key === " " || e.key === "Enter")) return
     if (e.key === "ArrowRight" || e.key === "ArrowDown" || e.key === " " || e.key === "Enter") {
       e.preventDefault()
       api.current.step(1)
@@ -344,6 +354,12 @@ export default function TumbleDeckShowcase({
           content: ""; position: absolute; inset: 0; pointer-events: none;
           background: #000; opacity: var(--td-shade, 0);
         }
+        .td-front {
+          position: absolute; left: 50%; top: var(--td-top);
+          width: var(--td-w); height: var(--td-h); margin-left: calc(var(--td-w) / -2);
+          border-radius: 3px; overflow: hidden; cursor: pointer; transition: opacity 0.2s;
+        }
+        .td-root[data-moving] .td-front { opacity: 0; }
         .td-root:focus-visible { box-shadow: inset 0 0 0 2px var(--color-primary, var(--accent)); }
       `}</style>
       <div ref={sceneRef} className="td-scene">
@@ -369,6 +385,20 @@ export default function TumbleDeckShowcase({
           </div>
         ))}
       </div>
+      {frontOverlay && (
+        <div
+          className="td-front group"
+          onClick={(e) => {
+            if (!onFrontClick) return
+            // Don't let the root step the deck too.
+            e.stopPropagation()
+            // The end of a drag is not a click; detail 0 = keyboard, never a drag.
+            if (!dragged.current || e.detail === 0) onFrontClick()
+          }}
+        >
+          {frontOverlay}
+        </div>
+      )}
       <span className="sr-only" aria-live="polite">
         {n} {t(n > 1 ? ui.projects : ui.project)}. {t(ui.deckHelp)}
       </span>

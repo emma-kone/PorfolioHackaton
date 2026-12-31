@@ -13,6 +13,12 @@ import valentin from "@/assets/images/projects/valentin.webp"
 import gagsAccueil from "@/assets/images/projects/gags-accueil.webp"
 import gagsPardon from "@/assets/images/projects/gags-pardon.webp"
 import gagsArgent from "@/assets/images/projects/gags-argent.webp"
+import cavavinoAccueil from "@/assets/images/projects/cavavino-accueil.webp"
+import cavavinoPlats from "@/assets/images/projects/cavavino-plats.webp"
+import cavavinoFiche from "@/assets/images/projects/cavavino-fiche.webp"
+import mielAccueil from "@/assets/images/projects/miel-zaatar-accueil.webp"
+import mielEnvies from "@/assets/images/projects/miel-zaatar-envies.webp"
+import mielCarte from "@/assets/images/projects/miel-zaatar-carte.webp"
 import type { ArtPreset } from "@/components/ui/glass-folder-cards"
 import type { Text } from "@/hooks/use-lang"
 
@@ -178,6 +184,42 @@ export const categories: ProjectCategory[] = [
         tech: ["React", "TypeScript", "Vite", "Motion"],
         screenshots: [nicolasKone],
         url: "https://portfolio-kone-nicolas.vercel.app/",
+      },
+      {
+        id: "cavavino",
+        title: "Cavavino",
+        kind: { fr: "Boutique de vins et champagnes", en: "Wine and champagne store" },
+        summary: {
+          fr: "Boutique en ligne de vins et champagnes pour la Côte d'Ivoire. On choisit sa bouteille par température de service ou par plat (attiéké, garba, kedjenou…), on calcule les quantités pour une fête, puis on commande sur WhatsApp.",
+          en: "An online wine and champagne store for Côte d'Ivoire. Choose a bottle by serving temperature or by dish (attiéké, garba, kedjenou…), work out the quantities for a party, then order on WhatsApp.",
+        },
+        objective: {
+          fr: "Rendre le choix d'un vin évident, même sans s'y connaître : partir de ce qu'on mange et de la chaleur qu'il fait, avec des bouteilles en 3D à faire tourner et des prix en FCFA.",
+          en: "Make choosing a wine obvious, even for beginners: start from what you are eating and how hot it is, with 3D bottles to spin around and prices in CFA francs.",
+        },
+        role: { fr: "Conception, web design et développement.", en: "Concept, web design and development." },
+        tech: ["Next.js", "React", "TypeScript", "Three.js", "CSS Modules", "Blender"],
+        screenshots: [cavavinoAccueil, cavavinoPlats, cavavinoFiche],
+        url: "https://cavavino.vercel.app/",
+      },
+      {
+        id: "miel-zaatar",
+        title: "Miel & Zaatar",
+        kind: { fr: "Site de restaurant", en: "Restaurant website" },
+        status: { fr: "Concept — restaurant fictif", en: "Concept — fictional restaurant" },
+        summary: {
+          fr: "Site d'un restaurant libanais et pâtissier imaginé à Yamoussoukro. Un gâteau et une pizza se préparent en 3D au fil du défilement, puis on parcourt la carte, on compose sa pizza, sa crêpe ou son burger, et on prépare sa commande.",
+          en: "Website for an imagined Lebanese restaurant and pastry shop in Yamoussoukro. A cake and a pizza are made in 3D as you scroll, then you browse the menu, build your own pizza, crêpe or burger, and prepare your order.",
+        },
+        objective: {
+          fr: "Un exercice, pas une commande : donner faim dès la première seconde, et faire de la commande un moment aussi plaisant que le repas.",
+          en: "An exercise, not a commission: make visitors hungry from the very first second, and make ordering as enjoyable as the meal.",
+        },
+        role: { fr: "Conception, web design et développement frontend.", en: "Concept, web design and frontend development." },
+        tech: ["React", "TypeScript", "Vite", "Tailwind CSS", "Blender"],
+        screenshots: [mielAccueil, mielEnvies, mielCarte],
+        url: "https://miel-zaatar.vercel.app/",
+        github: "https://github.com/emma-kone/miel-zaatar",
       },
     ],
   },

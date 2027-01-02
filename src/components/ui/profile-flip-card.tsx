@@ -1,6 +1,6 @@
 import { useRef, useState, type MouseEvent } from "react"
 import { motion, useReducedMotion } from "framer-motion"
-import { ArrowUpRight, Undo2 } from "lucide-react"
+import { ArrowUpRight, MapPin, Repeat2, Undo2 } from "lucide-react"
 import { UserCursorArea } from "@/components/ui/user-cursor"
 import { SocialIcon, brandColor } from "@/components/ui/social-icon"
 import { useMediaQuery } from "@/hooks/use-media-query"
@@ -19,13 +19,14 @@ export interface ProfileFlipCardProps {
   photoAlt: string
   name: string
   role: string
+  location: string
   socials: readonly Social[]
   cursorLabel?: string
 }
 
 const TILT = 7
 
-export function ProfileFlipCard({ photo, photoAlt, name, role, socials, cursorLabel }: ProfileFlipCardProps) {
+export function ProfileFlipCard({ photo, photoAlt, name, role, location, socials, cursorLabel }: ProfileFlipCardProps) {
   const { t } = useLang()
   const reduced = useReducedMotion()
   const touch = useMediaQuery("(pointer: coarse)")
@@ -52,10 +53,10 @@ export function ProfileFlipCard({ photo, photoAlt, name, role, socials, cursorLa
     if (tilt.current) tilt.current.style.transform = "rotateX(0) rotateY(0) scale3d(1,1,1)"
   }
 
-  const face = "absolute inset-0 overflow-hidden rounded-[1.25rem] [backface-visibility:hidden] [-webkit-backface-visibility:hidden]"
+  const face = "absolute inset-0 overflow-hidden rounded-[1.75rem] bg-card shadow-[0_30px_60px_-30px_rgb(0_0_0/0.45)] ring-1 ring-border [backface-visibility:hidden] [-webkit-backface-visibility:hidden]"
 
   return (
-    <div className="relative mx-auto aspect-[3/4] w-full max-w-[22rem] [perspective:900px]">
+    <div className="relative mx-auto aspect-[5/7] w-full [perspective:900px]">
       <div
         ref={tilt}
         onMouseMove={onMove}
@@ -77,15 +78,29 @@ export function ProfileFlipCard({ photo, photoAlt, name, role, socials, cursorLa
               aria-label={`${name}, ${role}. ${t(ui.flipToLinks)}`}
               className="group absolute inset-0 block h-full w-full cursor-[inherit] text-left"
             >
-              <img src={photo} alt={photoAlt} draggable={false} className="h-full w-full object-cover object-[50%_28%]" />
-              <span
-                aria-hidden
-                className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent"
-              />
-              <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-5 text-white">
-                <span>
-                  <span className="display block text-3xl">{name}</span>
-                  <span className="mt-1 block text-sm text-white/80">{role}</span>
+              <span className="flex h-full flex-col p-3">
+                {/* Cadrage carré sur le visage : le texte du t-shirt, inversé par le selfie, reste hors champ. */}
+                <span className="block min-h-0 flex-1 overflow-hidden rounded-[1.25rem]">
+                  <img
+                    src={photo}
+                    alt={photoAlt}
+                    draggable={false}
+                    className="h-full w-full object-cover object-[50%_30%] transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transition-none"
+                  />
+                </span>
+                <span className="block px-3 pb-3 pt-5">
+                  <span className="display block text-4xl">{name}</span>
+                  <span className="mt-2.5 block text-sm leading-snug text-muted-foreground">{role}</span>
+                  <span className="mt-5 flex items-center justify-between gap-3 text-sm">
+                    <span className="flex items-center gap-1.5">
+                      <MapPin className="size-4 shrink-0 text-accent" aria-hidden />
+                      {location}
+                    </span>
+                    <span className="flex shrink-0 items-center gap-2 rounded-full bg-accent px-4 py-2 font-medium text-accent-foreground">
+                      {t(ui.myLinks)}
+                      <Repeat2 className="size-4 transition-transform duration-500 group-hover:rotate-180 motion-reduce:transition-none" aria-hidden />
+                    </span>
+                  </span>
                 </span>
               </span>
             </button>
@@ -95,9 +110,9 @@ export function ProfileFlipCard({ photo, photoAlt, name, role, socials, cursorLa
           <div
             inert={!flipped}
             aria-hidden={!flipped}
-            className={`${face} flex flex-col bg-card text-card-foreground [transform:rotateY(180deg)]`}
+            className={`${face} flex flex-col [transform:rotateY(180deg)]`}
           >
-            <div className="flex items-baseline justify-between px-6 pt-6">
+            <div className="flex items-baseline justify-between px-7 pt-11">
               <h3 className="display text-2xl">{t(ui.findMe)}</h3>
               <span className="label">{socials.length} {t(ui.links)}</span>
             </div>

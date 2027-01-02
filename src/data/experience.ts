@@ -1,7 +1,10 @@
+import { Code2, type LucideIcon } from "lucide-react"
 import type { Text } from "@/hooks/use-lang"
 
 export type Experience = {
   id: string
+  /** Icône posée sur le chemin, à choisir sur lucide.dev. */
+  icon: LucideIcon
   /** Année ou période. */
   period: Text
   role: Text
@@ -17,7 +20,7 @@ export type Experience = {
   demo?: boolean
 }
 
-/** Image du personnage (ex. "/images/avatar.png"). Sans valeur, le petit personnage dessiné est utilisé. */
+/** Image du personnage (ex. "/images/avatar.png"). Sans valeur, le personnage dessiné (components/ui/walker.tsx) est utilisé. */
 export const avatarSrc: string | undefined = undefined
 
 /**
@@ -27,6 +30,7 @@ export const avatarSrc: string | undefined = undefined
 export const experiences: Experience[] = [
   {
     id: "ciacems",
+    icon: Code2,
     period: { fr: "Stage · 10 mois", en: "Internship · 10 months" },
     role: { fr: "Développement web frontend", en: "Frontend web development" },
     company: "CIACEMS",

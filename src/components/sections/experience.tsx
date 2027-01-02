@@ -14,7 +14,9 @@ import { useMediaQuery } from "@/hooks/use-media-query";
 import { cn } from "@/lib/utils";
 import { useLang, type Text } from "@/hooks/use-lang";
 import { ui } from "@/data/ui";
-import { roadDesktop, roadMobile, slotAt } from "@/lib/road-paths";
+import { buildRoad, slotAt } from "@/lib/road-paths";
+import { poseWalker } from "@/lib/walker-pose";
+import { Walker } from "@/components/ui/walker";
 import { avatarSrc, experiences as items } from "@/data/experience";
 import { certifications, diplomas, ongoingCourses } from "@/data/education";
 import { Garland } from "@/components/ui/noel-garland";
@@ -25,92 +27,32 @@ import { CertificateViewer } from "@/components/ui/certificate-viewer";
  * Parcours d'expérience épinglé.
  * Structure : un conteneur externe haut (la « durée » du scroll) contient un bloc `sticky` de la
  * hauteur de l'écran. Une SEULE progression (0 → 1, lue sur le scroll du conteneur externe) pilote
- * le tracé bleu, la position du personnage sur la longueur réelle du chemin (getPointAtLength) et
+ * le tracé parcouru, la position du personnage sur la longueur réelle du chemin (getPointAtLength) et
  * l'apparition des étapes. Rien n'intercepte la molette : quand la progression atteint 1, le bloc
  * se désépingle et le scroll normal reprend. Réversible en remontant.
  */
 
-const SKY = "#6CC7FF";
-const ROSE = "#FFB3CB";
-const INK = "#14120f";
-/** Une étape apparaît quand le personnage s'en approche de cette fraction du parcours. */
-const REVEAL_LEAD = 0.1;
+/** Couleurs du chemin, tirées des variables du site : elles suivent le thème clair ou sombre. */
+const ROAD = "color-mix(in oklab, var(--accent) 35%, var(--background))";
+const ROAD_DONE = "var(--accent)";
+const ROAD_LINE = "var(--background)";
+/** Une étape (icône et texte) apparaît quand le personnage arrive dessus, à cette fraction du parcours près. */
+const REVEAL_LEAD = 0.01;
 
 const clamp = (v: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
 
 type Geo = {
-  cfgId: string;
+  d: string;
   len: number;
   pts: { x: number; y: number; at: number }[];
 };
 
-function Avatar({ size }: { size: number }) {
-  const s = size / 64;
+/** Image personnalisée (`avatarSrc`) dans une pastille, posée sur le chemin. */
+function AvatarImage({ src }: { src: string }) {
   return (
-    <g transform={`scale(${s})`}>
+    <g transform="translate(0 -34)">
       <circle r={34} fill="#fff" />
-      {avatarSrc ? (
-        <image
-          href={avatarSrc}
-          x={-30}
-          y={-30}
-          width={60}
-          height={60}
-          clipPath="circle(30px at 30px 30px)"
-          preserveAspectRatio="xMidYMid slice"
-        />
-      ) : (
-        <>
-          <circle cx={0} cy={-31} r={9} fill="#2a1d3a" />
-          <circle cy={-3} r={29} fill="#2a1d3a" />
-          <ellipse cy={4} rx={24} ry={23} fill="#F8C9A8" />
-          {/* Frange : suit le front, la racine des cheveux reste au-dessus des sourcils. */}
-          <path
-            d="M-24 -8 Q-24 -23 0 -23 Q24 -23 24 -8 Q12 -17 0 -17 Q-12 -17 -24 -8Z"
-            fill="#2a1d3a"
-          />
-          {/* Sourcils fins, légèrement arqués. */}
-          <path
-            d="M-16 -6 Q-10.5 -10 -5 -7.5"
-            fill="none"
-            stroke="#2a1d3a"
-            strokeWidth={2.4}
-            strokeLinecap="round"
-          />
-          <path
-            d="M16 -6 Q10.5 -10 5 -7.5"
-            fill="none"
-            stroke="#2a1d3a"
-            strokeWidth={2.4}
-            strokeLinecap="round"
-          />
-          <circle
-            cx={-10}
-            cy={5}
-            r={8}
-            fill="none"
-            stroke="#8C52FF"
-            strokeWidth={2}
-          />
-          <circle
-            cx={10}
-            cy={5}
-            r={8}
-            fill="none"
-            stroke="#8C52FF"
-            strokeWidth={2}
-          />
-          <circle cx={-10} cy={5} r={2} fill="#2a1d3a" />
-          <circle cx={10} cy={5} r={2} fill="#2a1d3a" />
-          <path
-            d="M-5 16.5 Q0 20 5 16.5"
-            fill="none"
-            stroke="#2a1d3a"
-            strokeWidth={2}
-            strokeLinecap="round"
-          />
-        </>
-      )}
+      <image href={src} x={-30} y={-30} width={60} height={60} clipPath="circle(30px at 30px 30px)" preserveAspectRatio="xMidYMid slice" />
     </g>
   );
 }
@@ -135,7 +77,6 @@ export function Experience() {
   const certificates = useMemo(() => journalItems(t), [t]);
   const reduced = useReducedMotion();
   const mobile = useMediaQuery("(max-width: 767px)");
-  const cfg = mobile ? roadMobile : roadDesktop;
 
   const [certIndex, setCertIndex] = useState(0);
   const [certOpen, setCertOpen] = useState(false);
@@ -171,10 +112,15 @@ export function Experience() {
   const outer = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const roadRef = useRef<SVGPathElement>(null);
-  const blueRef = useRef<SVGPathElement>(null);
+  const doneRef = useRef<SVGPathElement>(null);
   const walkerRef = useRef<SVGGElement>(null);
+  // Sens du tracé à cet endroit, et sens de la marche (-1 quand on remonte la page).
+  const facing = useRef<1 | -1>(1);
+  const heading = useRef<1 | -1>(1);
+  const lastAt = useRef(0);
 
   const [box, setBox] = useState({ w: 0, h: 0 });
+  const road = useMemo(() => buildRoad(box.w, box.h, mobile), [box, mobile]);
   const [geo, setGeo] = useState<Geo | null>(null);
   const [mask, setMask] = useState(reduced ? -1 : 0); // bits des étapes déjà atteintes
 
@@ -195,20 +141,17 @@ export function Experience() {
       "http://www.w3.org/2000/svg",
       "path",
     );
-    probe.setAttribute("d", cfg.d);
+    probe.setAttribute("d", road.d);
     const len = probe.getTotalLength();
     const pts = items.map((it, i) => {
-      const at = slotAt(cfg, i, items.length, it.at);
+      const at = slotAt(road, i, items.length, it.at);
       const p = probe.getPointAtLength(at * len);
       return { x: p.x, y: p.y, at };
     });
-    setGeo({ cfgId: cfg.id, len, pts });
-  }, [cfg]);
+    setGeo({ d: road.d, len, pts });
+  }, [road]);
 
-  const scale = box.w ? Math.min(box.w / cfg.vbW, box.h / cfg.vbH) : 0;
-  const stageW = cfg.vbW * scale;
-  const stageH = cfg.vbH * scale;
-  const ready = geo?.cfgId === cfg.id && scale > 0;
+  const ready = geo?.d === road.d && box.w > 0;
 
   const { scrollYProgress } = useScroll({
     target: outer,
@@ -222,24 +165,30 @@ export function Experience() {
 
   const apply = useCallback(
     (raw: number) => {
-      const road = roadRef.current;
-      if (!ready || !geo || !road) return;
+      const path = roadRef.current;
+      if (!ready || !geo || !path) return;
       // Petite pause au départ et à l'arrivée, puis une progression unique 0 → 1.
       const p = reduced ? 1 : clamp((raw - 0.05) / 0.9);
       const at = p * geo.len;
-      if (blueRef.current) {
-        blueRef.current.style.strokeDasharray = String(geo.len);
-        blueRef.current.style.strokeDashoffset = String(geo.len * (1 - p));
+      if (doneRef.current) {
+        doneRef.current.style.strokeDasharray = String(geo.len);
+        doneRef.current.style.strokeDashoffset = String(geo.len * (1 - p));
       }
-      const pt = road.getPointAtLength(at);
-      const a = road.getPointAtLength(Math.max(0, at - 4));
-      const b = road.getPointAtLength(Math.min(geo.len, at + 4));
-      // Le personnage reste droit ; il se penche légèrement dans le sens de la marche.
-      const lean = 7 * Math.cos(Math.atan2(b.y - a.y, b.x - a.x));
-      walkerRef.current?.setAttribute(
-        "transform",
-        `translate(${pt.x} ${pt.y}) rotate(${lean})`,
-      );
+      const pt = path.getPointAtLength(at);
+      const a = path.getPointAtLength(Math.max(0, at - 4));
+      const b = path.getPointAtLength(Math.min(geo.len, at + 4));
+      const walker = walkerRef.current;
+      if (walker) {
+        walker.setAttribute("transform", `translate(${pt.x} ${pt.y + road.size * 0.16}) scale(${road.walker})`);
+        const still = p <= 0 || p >= 1;
+        if (still) heading.current = 1;
+        else if (Math.abs(at - lastAt.current) > 0.5) heading.current = at < lastAt.current ? -1 : 1;
+        lastAt.current = at;
+        // L'orientation est conservée quand le chemin est presque vertical.
+        if (Math.abs(b.x - a.x) > 1) facing.current = b.x < a.x ? -1 : 1;
+        // Au retour, il se retourne et la phase s'inverse : il marche vers l'avant au lieu de reculer.
+        poseWalker(walker, still ? null : (heading.current * at) / (15 * road.walker), facing.current === heading.current ? 1 : -1);
+      }
       setMask(
         geo.pts.reduce(
           (m, s, i) => (reduced || p >= s.at - REVEAL_LEAD ? m | (1 << i) : m),
@@ -247,7 +196,7 @@ export function Experience() {
         ),
       );
     },
-    [ready, geo, reduced],
+    [ready, geo, reduced, road],
   );
 
   useMotionValueEvent(progress, "change", apply);
@@ -255,11 +204,9 @@ export function Experience() {
     apply(progress.get());
   }, [apply, progress, box.w, box.h]);
 
-  const beside = cfg.labelMode === "beside";
-  const labelW = beside
-    ? (cfg.vbW - (cfg.labelX ?? 0) - 6) * scale
-    : Math.min(340, stageW * 0.62);
-  const gap = (cfg.road / 2 + 16) * scale;
+  const beside = road.labelX !== undefined;
+  const labelW = beside ? box.w - road.labelX! - 12 : Math.min(380, box.w * 0.42);
+  const gap = road.size / 2 + 14;
 
   return (
     <>
@@ -370,51 +317,44 @@ export function Experience() {
               reduced && "min-h-[70svh]",
             )}
           >
-            {scale > 0 && (
-              <div
-                className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
-                style={{ width: stageW, height: stageH }}
-              >
+            {box.w > 0 && (
+              <div className="absolute inset-0">
                 <svg
-                  viewBox={`0 0 ${cfg.vbW} ${cfg.vbH}`}
+                  viewBox={`0 0 ${box.w} ${box.h}`}
                   className="absolute inset-0 h-full w-full overflow-visible"
                   aria-hidden
                 >
-                  {/* Chemin rose : l'état de départ. */}
-                  <path
-                    ref={roadRef}
-                    d={cfg.d}
-                    fill="none"
-                    stroke={ROSE}
-                    strokeWidth={cfg.road}
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                  {/* Partie bleue : se dessine derrière le personnage. */}
-                  <path
-                    ref={blueRef}
-                    d={cfg.d}
-                    fill="none"
-                    stroke={SKY}
-                    strokeWidth={cfg.road}
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    style={{
-                      strokeDasharray: geo?.len,
-                      strokeDashoffset: geo?.len,
-                    }}
-                  />
+                  <g fill="none" strokeWidth={road.size}>
+                    {/* Chemin violet pâle : l'état de départ. */}
+                    <path d={road.after} stroke={ROAD} />
+                    <path ref={roadRef} d={road.d} stroke={ROAD} />
+                    {/* Partie parcourue, violet plein : se dessine derrière le personnage. */}
+                    <path d={road.before} stroke={ROAD_DONE} />
+                    <path
+                      ref={doneRef}
+                      d={road.d}
+                      stroke={ROAD_DONE}
+                      style={{ strokeDasharray: geo?.len, strokeDashoffset: geo?.len }}
+                    />
+                  </g>
                   {/* Ligne centrale en pointillés, exactement sur la trajectoire. */}
-                  <path
-                    d={cfg.d}
-                    fill="none"
-                    stroke={INK}
-                    strokeWidth={cfg.road > 60 ? 3.5 : 2.5}
-                    strokeDasharray="12 12"
-                    strokeLinecap="butt"
-                  />
+                  <path d={road.line} fill="none" stroke={ROAD_LINE} strokeWidth={2.5} strokeDasharray="14 12" />
+                  {ready &&
+                    items.map(({ id, icon: Icon }, i) => (
+                      <g key={id} transform={`translate(${geo!.pts[i].x} ${geo!.pts[i].y})`}>
+                        <g
+                          className={cn(
+                            "transition-[opacity,scale] duration-500 ease-[cubic-bezier(.3,1.6,.5,1)] motion-reduce:transition-none",
+                            mask & (1 << i) ? "scale-100 opacity-100" : "scale-[.2] opacity-0",
+                          )}
+                        >
+                          <circle r={road.size * 0.42} fill="var(--background)" />
+                          <Icon x={-road.size * 0.25} y={-road.size * 0.25} width={road.size * 0.5} height={road.size * 0.5} color="var(--accent)" />
+                        </g>
+                      </g>
+                    ))}
                   <g ref={walkerRef}>
-                    <Avatar size={cfg.avatar} />
+                    {avatarSrc ? <AvatarImage src={avatarSrc} /> : <Walker />}
                   </g>
                 </svg>
 
@@ -423,24 +363,20 @@ export function Experience() {
                     items.map((it, i) => {
                       const pt = geo!.pts[i];
                       const below = (it.side ?? "below") === "below";
-                      const half = (labelW / 2 / stageW) * 100;
-                      const left = beside
-                        ? ((cfg.labelX ?? 0) / cfg.vbW) * 100
-                        : clamp((pt.x / cfg.vbW) * 100, half, 100 - half);
+                      // Le texte part du bord gauche de l'icône, sans dépasser l'écran.
+                      const left = road.labelX ?? Math.min(pt.x - road.size * 0.42, box.w - labelW - 24);
                       const on = (mask & (1 << i)) !== 0;
                       return (
                         <li
                           key={it.id}
                           className={cn(
                             "absolute transition-[opacity,transform] duration-700 ease-out motion-reduce:transition-none",
-                            beside ? "text-left" : "text-center",
                             on ? "opacity-100" : "translate-y-3 opacity-0",
                           )}
                           style={{
-                            left: `${left}%`,
-                            top: `${(pt.y / cfg.vbH) * 100}%`,
+                            left,
+                            top: pt.y,
                             width: labelW,
-                            marginLeft: beside ? 0 : -labelW / 2,
                             marginTop: beside
                               ? undefined
                               : below
@@ -454,10 +390,7 @@ export function Experience() {
                           }}
                         >
                           <p
-                            className={cn(
-                              "label flex items-center gap-2 !text-accent tabular-nums",
-                              beside ? "justify-start" : "justify-center",
-                            )}
+                            className="label flex items-center gap-2 !text-accent tabular-nums"
                           >
                             {t(it.period)}
                             {it.demo && (
@@ -486,7 +419,7 @@ export function Experience() {
                               {it.companyFull}
                             </p>
                           )}
-                          {it.description && scale >= 0.95 && (
+                          {it.description && !beside && (
                             <p className="mt-1.5 text-sm leading-snug text-muted-foreground">
                               {t(it.description)}
                             </p>

@@ -59,7 +59,10 @@ export const ui = {
   aboutTitle1: { fr: "Une designer qui", en: "A designer who" },
   aboutTitle2: { fr: "code, ou l'inverse.", en: "codes, or vice versa." },
   whatIDo: { fr: "Ce que je fais", en: "What I do" },
+  languages: { fr: "Langues", en: "Languages" },
+  awayFromCode: { fr: "En dehors du code", en: "Away from the code" },
   flipToLinks: { fr: "Retourner la carte pour voir mes liens.", en: "Flip the card to see my links." },
+  myLinks: { fr: "Mes liens", en: "My links" },
   findMe: { fr: "Retrouve-moi", en: "Find me" },
   links: { fr: "liens", en: "links" },
   flipBack: { fr: "Retourner la carte", en: "Flip the card back" },
@@ -133,6 +136,13 @@ export const ui = {
     fr: "Survole une icône : sa couleur de marque éclaire le fond, le logo, lui, ne change jamais.",
     en: "Hover over an icon: its brand color lights up the background, while the logo itself never changes.",
   },
+  aiTitle: { fr: "Ce que je peux faire avec l'IA", en: "What I can do with AI" },
+  aiHonestyLabel: { fr: "En toute franchise", en: "To be honest" },
+  aiHonesty: {
+    fr: "Certains de mes projets ont été entièrement réalisés avec l'IA. Mon rôle : suivre le travail de près et peaufiner le résultat. Sans elle, je n'aurais pas touché à toutes ces technologies, et je ne prétends pas les maîtriser seule.",
+    en: "Some of my projects were made entirely with AI. My role: following the work closely and polishing the result. Without it, I wouldn't have worked with all these technologies, and I don't claim to master them on my own.",
+  },
+  seenIn: { fr: "Dans", en: "In" },
 
   // Contact
   contactTitle1: { fr: "Une idée, un projet ?", en: "An idea, a project?" },

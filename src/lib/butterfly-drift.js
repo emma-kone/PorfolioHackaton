@@ -580,11 +580,23 @@ export function startButterflyDrift(canvas, keepEl, opts) {
     document.addEventListener("pointerleave", onLeave)
     raf = requestAnimationFrame(render)
 
-    return function stop() {
+    function stop() {
         if (raf) cancelAnimationFrame(raf)
         raf = 0
         window.removeEventListener("pointermove", track)
         window.removeEventListener("pointerdown", track)
         document.removeEventListener("pointerleave", onLeave)
+        gl.deleteBuffer(buf)
+        gl.deleteProgram(prog)
+        gl.deleteShader(vs)
+        gl.deleteShader(fs)
     }
+
+    // Les couleurs changent en direct : inutile de tout recréer au changement de thème.
+    function setColors(baseColor, accentColor) {
+        v.baseColor = baseColor
+        v.accentColor = accentColor
+    }
+
+    return { stop: stop, setColors: setColors }
 }

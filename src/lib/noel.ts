@@ -1,6 +1,7 @@
 /**
  * ✎ Ambiance de Noël.
- * Elle s'active toute seule du 1er décembre au 6 janvier. Pour la couper : `NOEL_FORCE = false`.
+ * Elle revient toute seule chaque année le 23 décembre et se retire le 10 janvier
+ * (dernier jour affiché : le 9). Pour la couper : `NOEL_FORCE = false`.
  * Pour la garder toute l'année : `NOEL_FORCE = true`. Laisser `null` = automatique.
  */
 const NOEL_FORCE: boolean | null = null
@@ -9,7 +10,7 @@ export function isNoel(now = new Date()): boolean {
   if (NOEL_FORCE !== null) return NOEL_FORCE
   const m = now.getMonth() // 0 = janvier
   const d = now.getDate()
-  return m === 11 || (m === 0 && d <= 6)
+  return (m === 11 && d >= 23) || (m === 0 && d < 10)
 }
 
 /** Année de la « bonne année » : celle qui arrive à partir de décembre, l'année en cours en janvier. */

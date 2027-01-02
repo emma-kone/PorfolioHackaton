@@ -12,6 +12,7 @@ import { isNoel } from "@/lib/noel"
  */
 export function Butterflies() {
   const ref = useRef<HTMLCanvasElement>(null)
+  const drift = useRef<ReturnType<typeof startButterflyDrift>>(undefined)
   const theme = useTheme()
   const reduced = useReducedMotion()
   const small = useMediaQuery("(max-width: 640px)")
@@ -19,12 +20,7 @@ export function Butterflies() {
   useEffect(() => {
     const canvas = ref.current
     if (!canvas || reduced) return
-    const dark = theme === "dark"
-    const noel = isNoel()
-    const stop = startButterflyDrift(canvas, null, {
-      // Noël : papillons givrés aux reflets dorés ; le reste de l'année, violets.
-      baseColor: noel ? (dark ? "#bfe6ff" : "#5aa9e6") : dark ? "#a78bfa" : "#7c4dff",
-      accentColor: noel ? (dark ? "#ffd76a" : "#f5b83d") : dark ? "#f0abfc" : "#e9c9ff",
+    const swarm = startButterflyDrift(canvas, null, {
       density: small ? 18 : 34,
       size: small ? 55 : 70,
       speed: 80,
@@ -35,7 +31,18 @@ export function Butterflies() {
       hover: 200,
       reach: 8,
     })
-    return () => stop?.()
+    drift.current = swarm
+    return () => swarm?.stop()
+  }, [reduced, small])
+
+  useEffect(() => {
+    const dark = theme === "dark"
+    const noel = isNoel()
+    // Noël : papillons givrés aux reflets dorés ; le reste de l'année, violets.
+    drift.current?.setColors(
+      noel ? (dark ? "#bfe6ff" : "#5aa9e6") : dark ? "#a78bfa" : "#7c4dff",
+      noel ? (dark ? "#ffd76a" : "#f5b83d") : dark ? "#f0abfc" : "#e9c9ff",
+    )
   }, [theme, reduced, small])
 
   return <canvas ref={ref} aria-hidden className="pointer-events-none fixed inset-0 z-0 h-full w-full" />

@@ -65,3 +65,51 @@ export const skillGroups: SkillGroup[] = [
     ],
   },
 ]
+
+export type AiWork = { id: string; title: Text; text: Text; tech: Text[]; seenIn: Text }
+
+/** ✎ Ce que l'IA me permet de réaliser : uniquement des technologies présentes dans le code de mes projets. */
+export const aiWork: AiWork[] = [
+  {
+    id: "apps",
+    title: { fr: "Des applications complètes", en: "Full applications" },
+    text: { fr: "Interface, comptes, base de données et mise en ligne.", en: "Interface, accounts, database and deployment." },
+    tech: ["Next.js", "React", "TypeScript", "Prisma", "PostgreSQL", "Supabase", "TanStack Query", "Zustand", "Zod"],
+    seenIn: { fr: "Niala, Le dossier des gags", en: "Niala, The Gag Folder" },
+  },
+  {
+    id: "ai-features",
+    title: { fr: "De l'IA dans mes produits", en: "AI inside my products" },
+    text: { fr: "Des exercices générés à partir d'un cours, des répliques écrites sur mesure.", en: "Exercises generated from a course, lines written on the fly." },
+    tech: ["Gemini"],
+    seenIn: { fr: "Niala, Le dossier des gags", en: "Niala, The Gag Folder" },
+  },
+  {
+    id: "motion",
+    title: { fr: "Des sites animés", en: "Animated websites" },
+    text: { fr: "Transitions, défilement fluide, papillons et effets dessinés en direct.", en: "Transitions, smooth scrolling, butterflies and effects drawn live." },
+    tech: ["Motion", "GSAP", "Lenis", "Tailwind CSS", "Canvas", "WebGL", "Vite"],
+    seenIn: { fr: "Ce portfolio, Nicolas Kone", en: "This portfolio, Nicolas Kone" },
+  },
+  {
+    id: "3d",
+    title: { fr: "Des images et des films en 3D", en: "3D images and films" },
+    text: { fr: "Un gâteau, une pizza ou une bouteille qui s'animent au défilement.", en: "A cake, a pizza or a bottle that come to life as you scroll." },
+    tech: ["Blender", "Three.js"],
+    seenIn: "Miel & Zaatar, Cavavino",
+  },
+  {
+    id: "video",
+    title: { fr: "Des mascottes et des vidéos", en: "Mascots and videos" },
+    text: { fr: "Personnages qui réagissent et vidéos de présentation écrites en code.", en: "Characters that react and presentation videos written in code." },
+    tech: ["Rive", "Remotion"],
+    seenIn: { fr: "Le dossier des gags, Air Côte d'Ivoire", en: "The Gag Folder, Air Côte d'Ivoire" },
+  },
+  {
+    id: "mobile",
+    title: { fr: "Une application mobile", en: "A mobile app" },
+    text: { fr: "De l'idée à une application pour téléphones Android.", en: "From the idea to an app for Android phones." },
+    tech: ["Android"],
+    seenIn: "YaGaz",
+  },
+]

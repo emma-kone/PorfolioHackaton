@@ -224,6 +224,12 @@ html.dot-cursor-on * {
   cursor: none !important;
 }
 
+/* Changement de thème : fondu entre deux images de la page (sun-moon-theme-toggle.tsx). */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.45s;
+}
+
 /* ---- Ambiance de Noël ---- */
 .noel-bulb {
   animation: noel-twinkle 2.4s ease-in-out infinite;

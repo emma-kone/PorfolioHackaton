@@ -23,15 +23,15 @@ type Geo = { w: number; h: number; d: string; len: number; markers: { x: number;
 
 const SVG_NS = "http://www.w3.org/2000/svg"
 
-/** Courbe de Catmull-Rom passant par tous les points, convertie en Béziers cubiques. */
+/** Courbe de Catmull-Rom passant par tous les points : le départ, puis une Bézier cubique par point. */
 function smoothPath(p: [number, number][]) {
-  let d = `M${p[0][0]} ${p[0][1]}`
+  const d = [`M${p[0][0]} ${p[0][1]}`]
   for (let i = 0; i < p.length - 1; i++) {
     const p0 = p[i - 1] ?? p[i]
     const p1 = p[i]
     const p2 = p[i + 1]
     const p3 = p[i + 2] ?? p2
-    d += ` C${p1[0] + (p2[0] - p0[0]) / 6} ${p1[1] + (p2[1] - p0[1]) / 6} ${p2[0] - (p3[0] - p1[0]) / 6} ${p2[1] - (p3[1] - p1[1]) / 6} ${p2[0]} ${p2[1]}`
+    d.push(`C${p1[0] + (p2[0] - p0[0]) / 6} ${p1[1] + (p2[1] - p0[1]) / 6} ${p2[0] - (p3[0] - p1[0]) / 6} ${p2[1] - (p3[1] - p1[1]) / 6} ${p2[0]} ${p2[1]}`)
   }
   return d
 }
@@ -70,26 +70,18 @@ export function Process() {
     })
     pts.push([cx + amp * 0.3, h])
 
-    const d = smoothPath(pts)
+    const segments = smoothPath(pts)
+    const d = segments.join(" ")
     // Mesure sur un chemin hors écran : aucune dépendance au rendu.
     const probe = document.createElementNS(SVG_NS, "path")
-    probe.setAttribute("d", d)
-    const len = probe.getTotalLength()
-    const samples = 700
-    const markers = anchors.map(([x, y]) => {
-      let best = 0
-      let bestDist = Infinity
-      for (let s = 0; s <= samples; s++) {
-        const pt = probe.getPointAtLength((s / samples) * len)
-        const dist = (pt.x - x) ** 2 + (pt.y - y) ** 2
-        if (dist < bestDist) {
-          bestDist = dist
-          best = (s / samples) * len
-        }
-      }
-      return { x, y, at: best }
-    })
-    setGeo({ w, h, d, len, markers })
+    const lengthOf = (path: string) => {
+      probe.setAttribute("d", path)
+      return probe.getTotalLength()
+    }
+    const len = lengthOf(d)
+    // La courbe passe par chaque étape : sa position est la longueur du tracé jusqu'à elle (un point sur deux).
+    const markers = anchors.map(([x, y], i) => ({ x, y, at: lengthOf(segments.slice(0, 2 * i + 3).join(" ")) }))
+    setGeo((prev) => (prev?.d === d && prev.w === w && prev.h === h ? prev : { w, h, d, len, markers }))
   }, [])
 
   // Mesure initiale + recalcul au redimensionnement, au changement de contenu et au chargement des polices.

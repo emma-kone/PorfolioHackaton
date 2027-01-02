@@ -5,7 +5,7 @@ import { Logo } from "@/components/ui/logo"
 import { MaskLine, Reveal } from "@/components/ui/reveal"
 import { SectionHead } from "@/components/ui/section-head"
 import { logos, logoInk, logoTint } from "@/lib/logos"
-import { skillGroups, type Skill, type LucideKey } from "@/data/skills"
+import { aiWork, skillGroups, type Skill, type LucideKey } from "@/data/skills"
 import { useLang, type Text } from "@/hooks/use-lang"
 import { ui } from "@/data/ui"
 
@@ -54,6 +54,34 @@ export function Skills() {
               <Garland variant="lights" className="inset-x-7 -top-4 text-foreground" swag={220} sag={7} />
             </div>
           ))}
+
+          <div className="grid gap-10 rounded-[2rem] bg-card p-6 md:p-10 lg:grid-cols-[minmax(0,24rem)_1fr] lg:gap-16">
+            <div className="lg:sticky lg:top-28 lg:self-start">
+              <h3 className="display text-4xl md:text-5xl">{t(ui.aiTitle)}</h3>
+              <div className="mt-8 rounded-[1.5rem] bg-accent p-6 text-accent-foreground">
+                <p className="text-sm font-semibold">{t(ui.aiHonestyLabel)}</p>
+                <p className="mt-2 leading-relaxed">{t(ui.aiHonesty)}</p>
+              </div>
+            </div>
+            <ul className="divide-y divide-border">
+              {aiWork.map(({ id, title, text, tech, seenIn }) => (
+                <li key={id} className="py-7 first:pt-0 last:pb-0">
+                  <h4 className="display text-2xl !leading-tight">{t(title)}</h4>
+                  <p className="mt-2 text-muted-foreground">{t(text)}</p>
+                  <ul className="mt-4 flex flex-wrap gap-2">
+                    {tech.map(t).map((name) => (
+                      <li key={name} className="rounded-full bg-background px-4 py-2 text-sm">
+                        {name}
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="mt-3 text-sm text-muted-foreground">
+                    {t(ui.seenIn)} <span className="text-foreground">{t(seenIn)}</span>
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </div>
     </section>

@@ -13,11 +13,11 @@ export interface SunMoonThemeToggleProps
   defaultTheme?: SunMoonTheme;
   /** Called with the next theme on every toggle. */
   onThemeChange?: (theme: SunMoonTheme) => void;
-  /** Follow and toggle the `.dark` class on <html> (shadcn convention), fading the page colors over `duration`. */
+  /** Follow and toggle the `.dark` class on <html> (shadcn convention), cross-fading the page. */
   syncDocument?: boolean;
   /** Persist the choice in localStorage under this key. */
   storageKey?: string;
-  /** Length of the whole swap in milliseconds; the page colors fade over the same time. */
+  /** Length of the sun / moon swap in milliseconds. */
   duration?: number;
   /** Button diameter in pixels. */
   size?: number;
@@ -49,10 +49,6 @@ const STARS = [
   { x: 14, y: 72, r: 1.2, t: 2500 },
 ];
 const SKY_EASING = "cubic-bezier(0.65, 0, 0.35, 1)";
-const PAGE_FADE_STYLE_ID = "sun-moon-theme-fade";
-const PAGE_FADE_PROPERTIES = "color, background-color, border-color, outline-color, text-decoration-color, fill, stroke";
-
-let pageFadeCleanup = 0;
 
 // Both bodies ride one circle centered below the button, like a sky dome:
 // angle 0 is the middle of the button, a quarter turn is past the lower corner.
@@ -118,25 +114,23 @@ function readDocumentTheme(): SunMoonTheme {
 
 const THEME_COLORS: Record<SunMoonTheme, string> = { light: "#f3eee5", dark: "#14120f" }
 
-function applyDocumentTheme(theme: SunMoonTheme, duration: number) {
-  // Sur écran tactile, animer toutes les couleurs de la page en même temps (avec le canvas WebGL
-  // derrière) fait ramer et peut laisser le thème à moitié appliqué : on bascule net.
-  const coarse = window.matchMedia("(pointer: coarse)").matches
-  if (duration > 0 && !coarse && !prefersReducedMotion()) {
-    const style =
-      document.getElementById(PAGE_FADE_STYLE_ID) ??
-      document.head.appendChild(Object.assign(document.createElement("style"), { id: PAGE_FADE_STYLE_ID }));
-    style.textContent = `*, *::before, *::after { transition-property: ${PAGE_FADE_PROPERTIES} !important; transition-duration: ${duration}ms !important; transition-timing-function: cubic-bezier(0.65, 0, 0.35, 1) !important; transition-delay: 0s !important; }`;
-    window.clearTimeout(pageFadeCleanup);
-    pageFadeCleanup = window.setTimeout(() => style.remove(), duration + 100);
-  }
-  document.documentElement.classList.toggle("dark", theme === "dark");
-  document.documentElement.style.colorScheme = theme;
-  // La barre du navigateur mobile suit le thème choisi, pas seulement celui du système.
-  document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((meta) => {
-    meta.content = THEME_COLORS[theme];
-    meta.removeAttribute("media");
-  });
+function applyDocumentTheme(theme: SunMoonTheme) {
+  const apply = () => {
+    document.documentElement.classList.toggle("dark", theme === "dark");
+    document.documentElement.style.colorScheme = theme;
+    // La barre du navigateur mobile suit le thème choisi, pas seulement celui du système.
+    document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((meta) => {
+      meta.content = THEME_COLORS[theme];
+      meta.removeAttribute("media");
+    });
+  };
+  // Un seul fondu entre deux images de la page (durée dans index.css). Animer les couleurs de chaque
+  // élément recalculait toute la page à chaque image et pouvait faire planter l'onglet.
+  // Sur écran tactile, ou sans prise en charge du navigateur : bascule nette.
+  const coarse = window.matchMedia("(pointer: coarse)").matches;
+  if (!document.startViewTransition || coarse || prefersReducedMotion()) return apply();
+  // `ready` est rejetée quand un second clic interrompt le fondu : rien à signaler.
+  document.startViewTransition(apply).ready.catch(() => {});
 }
 
 function swapBodies(
@@ -270,7 +264,7 @@ export function SunMoonThemeToggle({
     const next: SunMoonTheme = theme === "dark" ? "light" : "dark";
     if (!isControlled) setInternalTheme(next);
     if (storageKey) window.localStorage.setItem(storageKey, next);
-    if (syncDocument) applyDocumentTheme(next, duration);
+    if (syncDocument) applyDocumentTheme(next);
     onThemeChange?.(next);
   };
 

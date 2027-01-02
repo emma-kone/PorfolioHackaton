@@ -33,11 +33,32 @@ export const site = {
   cv: "/cv-manou-dev.pdf",
   /** Photo de profil : src/assets/images/profile.jpeg (remplace le fichier pour la changer). */
   photo: profilePhoto,
+  location: { fr: "Abidjan, Côte d'Ivoire", en: "Abidjan, Ivory Coast" },
   photoAlt: { fr: "Portrait de Manou Dev", en: "Portrait of Manou Dev" },
   about: {
     paragraphs: [
       { fr: "Je suis développeuse web frontend, web designer et UX/UI designer. Je conçois les interfaces et je les construis moi-même, du premier croquis au dernier détail d'interaction.", en: "I'm a frontend web developer, web designer and UX/UI designer. I design interfaces and build them myself, from the first sketch to the last interaction detail." },
       { fr: "Ce qui m'intéresse : les écrans qui se comprennent sans mode d'emploi, une typographie qui a une raison d'être, un mouvement qui explique plutôt qu'il ne décore.", en: "What interests me: screens that need no manual, typography that has a reason to exist, motion that explains rather than decorates." },
+    ],
+    focus: [
+      { fr: "Interfaces web", en: "Web interfaces" },
+      { fr: "Applications mobiles", en: "Mobile apps" },
+      { fr: "Design d'interface", en: "Interface design" },
+      { fr: "Identités visuelles", en: "Visual identities" },
+    ],
+    languages: [
+      { id: "fr", name: { fr: "Français", en: "French" }, level: { fr: "langue maternelle", en: "native" } },
+      {
+        id: "en",
+        name: { fr: "Anglais", en: "English" },
+        level: { fr: "conversation simple, à l'aise avec les sous-titres anglais", en: "basic conversation, comfortable with English subtitles" },
+      },
+    ],
+    interests: [
+      { fr: "Musique & chant", en: "Music & singing" },
+      "K-pop",
+      "K-dramas",
+      { fr: "Culture sud-coréenne", en: "South Korean culture" },
     ],
   },
   socials: [

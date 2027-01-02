@@ -17,4 +17,4 @@ export function startButterflyDrift(
   canvas: HTMLCanvasElement,
   keepEl?: Element | null,
   opts?: ButterflyOptions,
-): (() => void) | void
+): { stop: () => void; setColors: (base: string, accent: string) => void } | void
